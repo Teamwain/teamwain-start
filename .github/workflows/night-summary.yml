@@ -1,0 +1,41 @@
+name: Night shift - morning summary
+
+# Caller of the tovarna reusable workflow `tovarna-night-summary.yml` (upstream night-summary.yml). Owns the triggers and `concurrency` (group `night-summary`).
+# TWO CRONS: GitHub cron is UTC only and the time zone changes time: 04:45 UTC = 06:45 in summer, 05:45 UTC = 06:45 in winter for Europe/Prague (upstream values; adjust for another time zone).
+# The script lets through only the run that fell into the window `nightShift.summary` of the work-queue data in the project time zone; the second cron ends without work. A late cron (> the tolerance) skips the summary.
+
+on:
+  schedule:
+    - cron: '45 4 * * *'
+    - cron: '45 5 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true = only a log and the run summary (labels are not changed, nothing is sent), default'
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: night-summary
+  cancel-in-progress: false
+
+jobs:
+  summary:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    uses: FilHerCZ/tovarna/.github/workflows/tovarna-night-summary.yml@v0.2.2
+    with:
+      repo: ${{ github.repository }}
+      default-branch: main
+      runs-on: '"ubuntu-24.04"'
+      notify-environment: 'factory-secrets'
+      dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}

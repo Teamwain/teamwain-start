@@ -1,0 +1,71 @@
+name: Ship workflows PR (approved in the notification channel)
+
+# Caller of the tovarna reusable workflow `tovarna-ship-workflows.yml` (upstream release-ship-workflows.yml): merges ONE PR that changes `.github/workflows/` after the owner approved it with
+# the button in the notification channel (or after the veto period, mode=veto, started by the captain). Started by the approval webhook of the project through `workflow_dispatch` from the
+# default branch; by hand only the owner with the inputs of the button (without a valid nonce nothing is merged). Installed together with the captain.
+# `nonce` is declared only so the webhook may send it: it is NOT passed on (the scripts read it from the event file, never from `env:` / `with:` - SHIP-B-2).
+# Own concurrency group per PR, NOT `release-train` (the group keeps one waiting run only: a newer captain run would CANCEL the waiting merge); a started run is never cancelled.
+# POUCENI(#1265): the group must contain the PR number and `cancel-in-progress: false` (pinned by ship.test.mjs).
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'PR number (changes workflows, waits for the approval)'
+        type: number
+        required: true
+      sha:
+        description: 'Head of the PR the gate saw (40 hex)'
+        type: string
+        required: true
+      nonce:
+        description: 'One-time nonce of the Approve button (22 characters); empty in the mode veto'
+        type: string
+        required: false
+        default: ''
+      mode:
+        description: 'tap = a tap in the notification channel (nonce), veto = a merge by veto after the period (started by the captain)'
+        type: choice
+        options:
+          - tap
+          - veto
+        default: tap
+
+permissions: {}
+
+concurrency:
+  group: release-ship-wf-${{ inputs.pr }}
+  cancel-in-progress: false
+
+run-name: Ship workflows PR #${{ inputs.pr }} (approved in the notification channel)
+
+jobs:
+  ship:
+    # a called workflow may not ask for more than this job grants: the union of its jobs
+    permissions:
+      contents: read
+      actions: read
+      statuses: write
+      pull-requests: write
+      issues: write
+      checks: read
+    uses: FilHerCZ/tovarna/.github/workflows/tovarna-ship-workflows.yml@v0.2.2
+    with:
+      repo: ${{ github.repository }}
+      runs-on-light: '"ubuntu-slim"'
+      default-branch: main
+      runs-on: '"ubuntu-24.04"'
+      gate-runs-on: '"ubuntu-24.04"'
+      workflows-environment: 'tovarna-workflows'
+      notify-environment: 'factory-secrets'
+      install-command: 'npm ci --ignore-scripts'
+      prepare-command: ''
+      gate-node: ''
+      pr: ${{ inputs.pr }}
+      sha: ${{ inputs.sha }}
+      mode: ${{ inputs.mode }}
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}
+      APPROVAL_HMAC_KEY: ${{ secrets.TOVARNA_APPROVAL_HMAC_KEY }}
+      WORKFLOWS_TOKEN: ${{ secrets.TOVARNA_WORKFLOWS_TOKEN }}

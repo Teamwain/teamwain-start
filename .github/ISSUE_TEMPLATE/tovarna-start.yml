@@ -1,0 +1,70 @@
+name: "Install tovarna"
+description: "Answer a few questions; the installation then runs by itself in GitHub Actions. An empty field keeps its default."
+title: "[tovarna:start] Install tovarna"
+labels:
+  - "tovarna:start"
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste a token, a key or a password into this form.** The installation never reads or writes secrets: after it finishes you get a checklist with the links where you add them yourself."
+  - type: markdown
+    attributes:
+      value: "Already have an app? First upload your files into this repository (on GitHub: Add file → Upload files, then Commit changes), and only then submit this form: the factory is added next to your code."
+  - type: dropdown
+    id: projectLanguage
+    attributes:
+      label: "Project language"
+      description: "Language of the texts for people: CLI, comments, templates for the agents."
+      options:
+        - "en"
+        - "cs"
+        - "de"
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: approvers
+    attributes:
+      label: "More approvers"
+      description: "GitHub logins (or teams org/team) separated by commas. Empty = only you, the owner of the repository."
+    validations:
+      required: false
+  - type: dropdown
+    id: trialIssue
+    attributes:
+      label: "Trial issue"
+      description: "Create a small safe task that shows how the factory works? It does not start by itself."
+      options:
+        - "yes"
+        - "no"
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: design
+    attributes:
+      label: "Do you have a design?"
+      description: "link = Figma or a web page; screenshots = you attach them to an issue; brand = only colours, logo or font; reference = an app you like and why; none = nothing yet (the first task is then a design proposal that you approve)."
+      options:
+        - "link"
+        - "screenshots"
+        - "brand"
+        - "reference"
+        - "none (nothing)"
+      default: 4
+    validations:
+      required: true
+  - type: input
+    id: designDetail
+    attributes:
+      label: "Design: link, brand or reference"
+      description: "One line, up to 300 characters. link: the address (https://...). brand: primary=#6b9080; accent=#f6f4e8; font=Inter; radius=12; logo=https://... (separate with ;). reference: the app and why you like it. screenshots: an optional note. Empty for none."
+    validations:
+      required: false
+  - type: textarea
+    id: advisor
+    attributes:
+      label: "Advisor result"
+      description: "Optional. Paste the whole block the advisor gave you at the end (it starts with <!-- tovarna-profile v1 -->). Empty = the factory does not know yet what you build and starts the simplest way (a web app)."
+    validations:
+      required: false

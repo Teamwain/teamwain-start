@@ -1,0 +1,41 @@
+name: Default branch watcher (check:full after every merge)
+
+# Caller of the tovarna reusable workflow `tovarna-master-health.yml` (upstream master-health.yml). After EVERY push to the default branch it runs the full gate (not `--gate`: no PR code) and reports red at once.
+# Owns the triggers and `concurrency` (group `master-health`, cancel-in-progress: the last commit is enough, its tree contains all the previous ones). Commits that carry only the deploy records are skipped by `paths-ignore`:
+# GitHub does not start a workflow when EVERY changed file of the push matches a pattern, so it costs no minute and does not cancel the run of the previous commit. A project with `adapters.deploy: none` has no records:
+# `tovarna init` removes the `paths-ignore` block. The captain does NOT wait for this watcher.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/fingerprints/**'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: master-health
+  cancel-in-progress: true
+
+jobs:
+  health:
+    # a called workflow may not ask for more than this job grants: the union of its jobs (decide, gate, report)
+    permissions:
+      contents: read
+      statuses: read
+      pull-requests: read
+      issues: write
+    uses: FilHerCZ/tovarna/.github/workflows/tovarna-master-health.yml@v0.2.2
+    with:
+      repo: ${{ github.repository }}
+      default-branch: main
+      runs-on: '"ubuntu-24.04"'
+      gate-runs-on: '"ubuntu-24.04"'
+      notify-environment: 'factory-secrets'
+      install-command: 'npm ci --ignore-scripts'
+      prepare-command: ''
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}

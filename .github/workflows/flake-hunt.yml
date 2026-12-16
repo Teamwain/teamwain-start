@@ -1,0 +1,35 @@
+name: Night hunt for flaky checks (3x check:full on the default branch)
+
+# Caller of the tovarna reusable workflow `tovarna-flake-hunt.yml` (upstream nightly-flake-hunt.yml). Owns the triggers and `concurrency` (group `nightly-flake-hunt`, one run per night, a started run is not cancelled).
+# The cron is UTC (02:17 UTC = 03:17 / 04:17 in Europe/Prague, upstream value; adjust for another time zone). Only the default branch (cron and a manual run from it).
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nightly-flake-hunt
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    uses: FilHerCZ/tovarna/.github/workflows/tovarna-flake-hunt.yml@v0.2.2
+    with:
+      repo: ${{ github.repository }}
+      runs-on-hosted: '"ubuntu-24.04"'
+      default-branch: main
+      gate-runs-on: '"ubuntu-24.04"'
+      notify-environment: 'factory-secrets'
+      install-command: 'npm ci --ignore-scripts'
+      prepare-command: ''
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}
