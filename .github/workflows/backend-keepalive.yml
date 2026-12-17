@@ -34,11 +34,11 @@ jobs:
           sparse-checkout: tovarna.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: FilHerCZ/tovarna/actions/setup@v0.2.2
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.0
 
       - name: Profile gate
         id: gate
-        uses: FilHerCZ/tovarna/actions/run-task@v0.2.2
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.0
         with:
           task: profile-gate
           args: --for=web-auth

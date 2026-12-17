@@ -44,7 +44,7 @@ body:
     id: design
     attributes:
       label: "Do you have a design?"
-      description: "link = Figma or a web page; screenshots = you attach them to an issue; brand = only colours, logo or font; reference = an app you like and why; none = nothing yet (the first task is then a design proposal that you approve)."
+      description: "link = Figma or a web page; screenshots = you attach them to an issue; brand = only colours, logo or font; reference = an app you like and why; none = nothing yet (the first task is then a design proposal that you approve). Paste the link, colours or app into the field right below this one."
       options:
         - "link"
         - "screenshots"
@@ -54,11 +54,11 @@ body:
       default: 4
     validations:
       required: true
-  - type: input
+  - type: textarea
     id: designDetail
     attributes:
-      label: "Design: link, brand or reference"
-      description: "One line, up to 300 characters. link: the address (https://...). brand: primary=#6b9080; accent=#f6f4e8; font=Inter; radius=12; logo=https://... (separate with ;). reference: the app and why you like it. screenshots: an optional note. Empty for none."
+      label: "👉 Link or description of the design (empty only for none)"
+      description: "Up to 300 characters. link: the address (https://...). brand: primary=#6b9080; accent=#f6f4e8; font=Inter; radius=12; logo=https://... (separate with ;). reference: the app and why you like it. screenshots: an optional note. Empty for none."
     validations:
       required: false
   - type: textarea

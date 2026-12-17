@@ -8,20 +8,20 @@ Du schreibst, was du willst, KI-Sessions erledigen die Arbeit, und ohne dein OK 
 ## Die 3 Schritte
 
 **1. Klicke auf „Use this template“.**
-Oben rechts auf dieser Seite findest du den grünen Button **Use this template** → **Create a new repository**. Wähle einen Namen (privat ist in Ordnung) und bestätige.
+Oben rechts auf dieser Seite findest du den grünen Button **Use this template**. Er bietet zwei Optionen: Wähle **Create a new repository** (nicht *Open in a codespace* — das ist für Programmierer). Wähle einen Namen (privat ist in Ordnung) und bestätige.
 Jetzt hast du deine eigene Kopie. Noch passiert nichts.
 
 **2. Fülle das Formular aus.**
-Öffne in deinem neuen Repository **Issues** → **New issue** → **Start the factory** → **Get started**. Es gibt drei Fragen und ein optionales Feld „Ergebnis des Beraters“; die Vorgaben passen, du kannst also direkt auf **Submit new issue** klicken. Weißt du noch nicht, was du bauen willst? Siehe unten „Weißt du nicht, was du bauen sollst?“ und füge das Ergebnis in dieses Feld ein.
+Öffne in deinem neuen Repository **Issues** → **New issue** → **Install tovarna** → **Get started**. Es gibt drei Fragen und ein optionales Feld „Ergebnis des Beraters“; die Vorgaben passen, du kannst also direkt auf **Submit new issue** klicken. Weißt du noch nicht, was du bauen willst? Siehe unten „Weißt du nicht, was du bauen sollst?“ und füge das Ergebnis in dieses Feld ein.
 Gib dort kein Passwort und keinen Schlüssel ein.
 
 **3. Füge ein Token ein.**
-Nach ein bis zwei Minuten schreibt die Fabrik einen Kommentar unter dein Issue und öffnet ein zweites Issue, die **Checkliste**. Sie enthält genau eine Zeile für dich: Lege in Claude für jede der beiden Rollen (Implementierer, Reviewer) eine Routine an und füge deren IDs und Tokens in **ein Repository-Secret** ein, `TOVARNA_DISPATCH_ENV` (die Zeile verlinkt die Seite dafür). Das ist das Einzige, was du eintippst; ein Schlüssel wandert nie durch ein Issue.
+Nach ein bis zwei Minuten schreibt die Fabrik einen Kommentar unter dein Issue und öffnet ein zweites Issue, die **Checkliste**. Sie enthält genau eine Zeile für dich: Lege in Claude **eine** Routine an (sie übernimmt alle Rollen: Implementierer, Reviewer, Task giver) und füge deren ID und Token in **ein Repository-Secret** ein, `TOVARNA_DISPATCH_ENV` (die Zeile verlinkt die Seite dafür). Das ist das Einzige, was du eintippst; ein Schlüssel wandert nie durch ein Issue.
 Alles Weitere auf der Checkliste hakt sich von selbst ab. Zeilen mit ⚪ sind optionale Zusatzsicherheit für Fortgeschrittene (geschützte Environments, Regeln für den Hauptbranch) und werden nicht mitgezählt: Die Fabrik läuft auch ohne sie.
 
 ## Weißt du nicht, was du bauen sollst?
 
-Öffne den Prompt des Beraters ([Deutsch](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.de.md), [English](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.en.md), [česky](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
+Öffne den Prompt des Beraters ([Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.de.md), [English](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.en.md), [česky](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
 
 ## Dein Dashboard
 
@@ -40,6 +40,6 @@ Du hast eine Idee? **Issues** → **New issue** → **What should the app do?**.
 - Die KI, die die Arbeit erledigt, ist **Claude (Routines)**. ChatGPT / Codex und GitHub Copilot sind in dieser Vorlage noch nicht enthalten: Sie brauchen Werte, die ein Einsteiger an dieser Stelle nicht hat. Nutze dafür die klassische Installation mit dem Befehl `tovarna setup`.
 - Nur zwei KI-Rollen sind aktiv: der **Implementierer** und der **Reviewer** für Änderungen mit geringem Risiko. Die Rollen Fixer, Sync und Watch sind ausgeschaltet (`"enabled": false` in `deploy/dispatch.json`); schalte eine später ein, indem du diese eine Zeile änderst.
 - Das Deployment (Firebase und andere) ist aus. Die Fabrik baut, testet und prüft nur.
-- Die Vorlage ist an tovarna **v0.2.2** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres tovarna ist in dieser ersten Version ohne Terminal nicht möglich (`tovarna sync`, siehe `docs/`).
+- Die Vorlage ist an tovarna **v0.3.0** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres tovarna ist in dieser ersten Version ohne Terminal nicht möglich (`tovarna sync`, siehe `docs/`).
 
-Tovarna selbst: https://github.com/FilHerCZ/tovarna
+Tovarna selbst: https://github.com/moodal-sro/tovarna

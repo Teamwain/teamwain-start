@@ -15,7 +15,7 @@ jobs:
   pr-tests:
     permissions:
       contents: read
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-pr-tests.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-pr-tests.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

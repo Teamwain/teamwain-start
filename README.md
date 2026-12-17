@@ -8,20 +8,20 @@ you write what you want, AI sessions do the work, and nothing reaches your proje
 ## The 3 steps
 
 **1. Click "Use this template".**
-At the top right of this page there is a green button **Use this template** → **Create a new repository**. Pick a name (private is fine) and confirm.
+At the top right of this page there is a green button **Use this template**. It offers two choices: pick **Create a new repository** (not *Open in a codespace* — that one is for programmers). Pick a name (private is fine) and confirm.
 You now have your own copy. Nothing happens yet.
 
 **2. Fill in the form.**
-In your new repository open **Issues** → **New issue** → **Start the factory** → **Get started**. There are three questions and one optional field "Advisor result"; the defaults are fine, so you can just press **Submit new issue**. Do not know yet what to build? See "Not sure what to build?" below and paste the result into that field.
+In your new repository open **Issues** → **New issue** → **Install tovarna** → **Get started**. There are three questions and one optional field "Advisor result"; the defaults are fine, so you can just press **Submit new issue**. Do not know yet what to build? See "Not sure what to build?" below and paste the result into that field.
 Do not type any password or key into it.
 
 **3. Paste one token.**
-After a minute or two the factory writes a comment under your issue and opens a second issue, the **checklist**. It has exactly one line for you: create a Routine in Claude for each of the two roles (implementer, reviewer) and paste their ids and tokens into **one repository secret**, `TOVARNA_DISPATCH_ENV` (the line links the page). That is the only thing you type; a key never travels through an issue.
+After a minute or two the factory writes a comment under your issue and opens a second issue, the **checklist**. It has exactly one line for you: create **one** Routine in Claude (it does every role: implementer, reviewer, task giver) and paste its id and token into **one repository secret**, `TOVARNA_DISPATCH_ENV` (the line links the page). That is the only thing you type; a key never travels through an issue.
 Everything else on the checklist ticks itself. Lines marked ⚪ are optional extra security for advanced users (protected environments, rules of the main branch) and are not counted: the factory runs without them.
 
 ## Not sure what to build?
 
-Open the advisor prompt ([English](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.en.md), [česky](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.cs.md), [Deutsch](https://github.com/FilHerCZ/tovarna/blob/v0.2.2/templates/advisor/prompt.de.md)), press **Copy raw file**, and paste it into a new chat with Claude or ChatGPT (no tools needed). It asks up to 8 plain questions (who uses the app, on what, whether it must be in a store, how much you want to pay), recommends the simplest fitting kind of app and ends with a block. Paste that whole block into the field **Advisor result** of the form. An empty field is fine: the factory then starts with the simplest kind, a web app, and you can change it later.
+Open the advisor prompt ([English](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.en.md), [česky](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.cs.md), [Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.de.md)), press **Copy raw file**, and paste it into a new chat with Claude or ChatGPT (no tools needed). It asks up to 8 plain questions (who uses the app, on what, whether it must be in a store, how much you want to pay), recommends the simplest fitting kind of app and ends with a block. Paste that whole block into the field **Advisor result** of the form. An empty field is fine: the factory then starts with the simplest kind, a web app, and you can change it later.
 
 ## Your dashboard
 
@@ -40,6 +40,6 @@ Have an idea? **Issues** → **New issue** → **What should the app do?**. The 
 - The AI that does the work is **Claude (Routines)**. ChatGPT / Codex and GitHub Copilot are not in this template yet: they need values a beginner does not have at this point. Use the classic installation with the `tovarna setup` command for them.
 - Only two AI roles are on: the **implementer** and the **reviewer** for low-risk changes. The fixer, the sync and the watch roles are switched off (`"enabled": false` in `deploy/dispatch.json`); switch one on later by changing that one line.
 - Deployment (Firebase and others) is off. The factory only builds, tests and reviews.
-- The template is pinned to tovarna **v0.2.2**. A new version of the template does not change your repository. Moving to a newer tovarna is not possible without a terminal in this first version (`tovarna sync`, see `docs/`).
+- The template is pinned to tovarna **v0.3.0**. A new version of the template does not change your repository. Moving to a newer tovarna is not possible without a terminal in this first version (`tovarna sync`, see `docs/`).
 
-Tovarna itself: https://github.com/FilHerCZ/tovarna
+Tovarna itself: https://github.com/moodal-sro/tovarna

@@ -27,7 +27,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-undo.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-undo.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

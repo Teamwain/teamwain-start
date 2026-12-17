@@ -28,7 +28,7 @@ jobs:
       issues: write
       pull-requests: read
       actions: read
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-night-summary.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-night-summary.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

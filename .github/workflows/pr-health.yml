@@ -31,13 +31,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  installed:
+    # install gate (T28a, #465; the same literal job as in master-health.yml): a repository fresh from the template has no `tovarna.config.json` yet (the bootstrap writes it), so a run on its first commit would be red for nothing.
+    # Without the config the job below is skipped (a notice, the run stays green). Only the file name is checked, no project code runs.
+    runs-on: "ubuntu-slim"
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      'on': ${{ steps.gate.outputs.on }}
+    steps:
+      # actions/checkout v5.0.1 - only the config file of the pushed commit, no credentials kept
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+          sparse-checkout: tovarna.config.json
+          sparse-checkout-cone-mode: false
+
+      - name: Install gate
+        id: gate
+        shell: bash
+        run: |
+          if [ -f tovarna.config.json ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::tovarna is not installed here yet (no tovarna.config.json): nothing to do yet. The run stays green."
+          fi
+
   health:
+    needs: installed
+    if: ${{ needs.installed.outputs.on == 'true' }}
     # contents: write = convertPullRequestToDraft of an orphaned PR (upstream POUCENI #2195); the reusable job takes the same
     permissions:
       contents: write
       pull-requests: write
       issues: write
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-pr-health.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-pr-health.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

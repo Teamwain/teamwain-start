@@ -20,7 +20,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-flake-hunt.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-flake-hunt.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

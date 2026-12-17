@@ -3,11 +3,12 @@ name: tovarna bootstrap
 # Installs tovarna into THIS repository from the filled form issue "Start the factory" (T10b). No terminal, no secret: the job uses the token of the workflow only.
 # What that token cannot do (environments, ruleset, secrets) comes back as a checklist with links. This file is yours to read; it is not managed by `tovarna sync`.
 # Runs for an issue with the label tovarna:start (or a title starting with [tovarna:start]: a repository made from a template has no labels yet), or by hand with the issue number.
-# Never in the template repository itself (`is_template`). The action refuses an author who is not OWNER, MEMBER or COLLABORATOR of the repository.
+# T28a (#465): an EDIT of a still OPEN form issue runs it again (a form error leaves the issue open: "click ⋯ → Edit, fix the field, save" - the installation starts by itself); a successful run closes the issue,
+# so a later edit of a finished one does nothing. Never in the template repository itself (`is_template`). The action refuses an author who is not OWNER, MEMBER or COLLABORATOR of the repository.
 
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
   workflow_dispatch:
     inputs:
       issue-number:
@@ -26,12 +27,12 @@ concurrency:
 
 jobs:
   bootstrap:
-    if: ${{ github.event.repository.is_template != true && (github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'tovarna:start') || startsWith(github.event.issue.title, '[tovarna:start]')) }}
+    if: ${{ github.event.repository.is_template != true && (github.event_name == 'workflow_dispatch' || ((github.event.action != 'edited' || github.event.issue.state == 'open') && (contains(github.event.issue.labels.*.name, 'tovarna:start') || startsWith(github.event.issue.title, '[tovarna:start]')))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       # The action commits the files it creates (never a workflow) with the token of this job.
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-      - uses: FilHerCZ/tovarna/actions/setup-ci@v0.2.2
+      - uses: moodal-sro/tovarna/actions/setup-ci@v0.3.0
         with:
           issue-number: ${{ github.event.issue.number || inputs.issue-number }}

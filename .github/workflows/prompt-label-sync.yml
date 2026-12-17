@@ -23,7 +23,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: read
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-prompt-label-sync.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-prompt-label-sync.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

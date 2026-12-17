@@ -23,7 +23,7 @@ jobs:
       issues: write
       statuses: read
       actions: read
-    uses: FilHerCZ/tovarna/.github/workflows/tovarna-unblock-on-push.yml@v0.2.2
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-unblock-on-push.yml@v0.3.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
