@@ -53,7 +53,7 @@ jobs:
       actions: write
       statuses: write
       checks: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-captain.yml@v0.3.0
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-captain.yml@v0.3.1
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'

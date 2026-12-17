@@ -71,7 +71,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.0
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.1
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -86,7 +86,7 @@ jobs:
         run: npm run build
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.0
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -94,7 +94,7 @@ jobs:
 
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.0
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
         with:
           task: deploy-pages
           args: --which=stage --github-output
@@ -140,10 +140,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.0
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.1
 
       - name: Open your app (comment under the merged PR)
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.0
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ needs.deploy.outputs.page_url }}

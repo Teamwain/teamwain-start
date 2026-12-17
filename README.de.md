@@ -8,7 +8,7 @@ Du schreibst, was du willst, KI-Sessions erledigen die Arbeit, und ohne dein OK 
 ## Die 3 Schritte
 
 **1. Klicke auf „Use this template“.**
-Oben rechts auf dieser Seite findest du den grünen Button **Use this template**. Er bietet zwei Optionen: Wähle **Create a new repository** (nicht *Open in a codespace* — das ist für Programmierer). Wähle einen Namen (privat ist in Ordnung) und bestätige.
+Oben rechts auf dieser Seite findest du den grünen Button **Use this template**. Er bietet zwei Optionen: Wähle **Create a new repository** (nicht *Open in a codespace* — das ist für Programmierer). Wähle einen Namen und bestätige. Achtung: Auf dem kostenlosen GitHub funktionieren bei einem privaten Repository weder die App-Vorschau noch das Dashboard. Wir empfehlen ein öffentliches Repository oder einen bezahlten GitHub-Plan.
 Jetzt hast du deine eigene Kopie. Noch passiert nichts.
 
 **2. Fülle das Formular aus.**
@@ -21,7 +21,7 @@ Alles Weitere auf der Checkliste hakt sich von selbst ab. Zeilen mit ⚪ sind op
 
 ## Weißt du nicht, was du bauen sollst?
 
-Öffne den Prompt des Beraters ([Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.de.md), [English](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.en.md), [česky](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
+Öffne den Prompt des Beraters ([Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.de.md), [English](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.en.md), [česky](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
 
 ## Dein Dashboard
 
@@ -40,6 +40,6 @@ Du hast eine Idee? **Issues** → **New issue** → **What should the app do?**.
 - Die KI, die die Arbeit erledigt, ist **Claude (Routines)**. ChatGPT / Codex und GitHub Copilot sind in dieser Vorlage noch nicht enthalten: Sie brauchen Werte, die ein Einsteiger an dieser Stelle nicht hat. Nutze dafür die klassische Installation mit dem Befehl `tovarna setup`.
 - Nur zwei KI-Rollen sind aktiv: der **Implementierer** und der **Reviewer** für Änderungen mit geringem Risiko. Die Rollen Fixer, Sync und Watch sind ausgeschaltet (`"enabled": false` in `deploy/dispatch.json`); schalte eine später ein, indem du diese eine Zeile änderst.
 - Das Deployment (Firebase und andere) ist aus. Die Fabrik baut, testet und prüft nur.
-- Die Vorlage ist an tovarna **v0.3.0** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres tovarna ist in dieser ersten Version ohne Terminal nicht möglich (`tovarna sync`, siehe `docs/`).
+- Die Vorlage ist an tovarna **v0.3.1** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres tovarna ist in dieser ersten Version ohne Terminal nicht möglich (`tovarna sync`, siehe `docs/`).
 
 Tovarna selbst: https://github.com/moodal-sro/tovarna

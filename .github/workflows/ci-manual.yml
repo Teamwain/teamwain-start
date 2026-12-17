@@ -12,7 +12,7 @@ jobs:
   build:
     permissions:
       contents: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-ci-manual.yml@v0.3.0
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-ci-manual.yml@v0.3.1
     with:
       repo: ${{ github.repository }}
       default-branch: main

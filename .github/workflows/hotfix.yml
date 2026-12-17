@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-hotfix.yml@v0.3.0
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-hotfix.yml@v0.3.1
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

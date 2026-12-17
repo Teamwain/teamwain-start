@@ -8,7 +8,7 @@ napíšeš, co chceš, AI sessions odvedou práci a do projektu se nic nedostane
 ## 3 kroky
 
 **1. Klikni na „Use this template“.**
-Vpravo nahoře na téhle stránce je zelené tlačítko **Use this template**. Nabídne dvě volby: vyber **Create a new repository** (ne *Open in a codespace* — to je pro programátory). Vyber název (soukromé je v pořádku) a potvrď.
+Vpravo nahoře na téhle stránce je zelené tlačítko **Use this template**. Nabídne dvě volby: vyber **Create a new repository** (ne *Open in a codespace* — to je pro programátory). Vyber název a potvrď. Pozor: na bezplatném GitHubu u soukromého repa nefunguje náhled appky ani pulpit. Doporučujeme veřejné repo, nebo placený GitHub.
 Máš vlastní kopii. Zatím se nic neděje.
 
 **2. Vyplň formulář.**
@@ -21,7 +21,7 @@ Všechno ostatní v checklistu se odškrtává samo. Řádky označené ⚪ jsou
 
 ## Nevíš, co postavit?
 
-Otevři prompt poradce ([česky](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.cs.md), [English](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.en.md), [Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.0/templates/advisor/prompt.de.md)), dej **Copy raw file** a vlož ho do nového chatu s Claude nebo ChatGPT (nástroje nejsou potřeba). Zeptá se nejvýš na 8 srozumitelných věcí (kdo appku použije, na čem, zda musí být v obchodě, kolik chceš platit), doporučí nejjednodušší vhodný druh appky a skončí blokem. Celý ten blok vlož do pole **Výsledek poradce** ve formuláři. Prázdné pole je v pořádku: továrna pak začne nejjednodušším druhem, webovou appkou, a později to můžeš změnit.
+Otevři prompt poradce ([česky](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.cs.md), [English](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.en.md), [Deutsch](https://github.com/moodal-sro/tovarna/blob/v0.3.1/templates/advisor/prompt.de.md)), dej **Copy raw file** a vlož ho do nového chatu s Claude nebo ChatGPT (nástroje nejsou potřeba). Zeptá se nejvýš na 8 srozumitelných věcí (kdo appku použije, na čem, zda musí být v obchodě, kolik chceš platit), doporučí nejjednodušší vhodný druh appky a skončí blokem. Celý ten blok vlož do pole **Výsledek poradce** ve formuláři. Prázdné pole je v pořádku: továrna pak začne nejjednodušším druhem, webovou appkou, a později to můžeš změnit.
 
 ## Tvůj pulpit
 
@@ -40,6 +40,6 @@ Máš nápad? **Issues** → **New issue** → **Co má appka umět?**. Role „
 - Práci dělá **Claude (Routines)**. ChatGPT / Codex a GitHub Copilot v téhle šabloně zatím nejsou: potřebují hodnoty, které začátečník v tuhle chvíli nemá. Použij pro ně klasickou instalaci příkazem `tovarna setup`.
 - Zapnuté jsou jen dvě role AI: **implementátor** a **recenzent** změn s nízkým rizikem. Opravář, dorovnání a hlídka jsou vypnuté (`"enabled": false` v `deploy/dispatch.json`); později zapneš změnou toho jednoho řádku.
 - Nasazování (Firebase a další) je vypnuté. Továrna jen staví, testuje a reviduje.
-- Šablona je připnutá na tovarnu **v0.3.0**. Nová verze šablony tvůj repozitář nezmění. Přechod na novější tovarnu zatím bez terminálu nejde (`tovarna sync`, viz `docs/`).
+- Šablona je připnutá na tovarnu **v0.3.1**. Nová verze šablony tvůj repozitář nezmění. Přechod na novější tovarnu zatím bez terminálu nejde (`tovarna sync`, viz `docs/`).
 
 Samotná tovarna: https://github.com/moodal-sro/tovarna
