@@ -29,7 +29,7 @@ jobs:
       # actions/checkout v5.0.1 - the default branch only; the credentials stay for the one push below
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
-      - uses: moodal-sro/tovarna/actions/repomap@v0.3.1
+      - uses: moodal-sro/tovarna/actions/repomap@v0.3.2
 
       - name: Commit the map when it differs
         run: |

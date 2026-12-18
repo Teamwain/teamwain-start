@@ -31,7 +31,7 @@ jobs:
     # a called workflow may not ask for more than this job grants
     permissions:
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-brake-train.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-brake-train.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

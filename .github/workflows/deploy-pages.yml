@@ -5,6 +5,7 @@ name: Deploy pages
 # -> the artifact -> GitHub Pages. A project WITHOUT a web still publishes the dashboard (`tovarna/`) when it has one (T10j); without a web and without a dashboard the run is skipped with a message and stays green.
 # The dashboard (T10E, #259) is a slot: the folder `adapterOptions.deploy-pages.uiDir` (default `.tovarna/ui`), when it exists, is copied into the site as `tovarna/`.
 # The task `ui-status` fills that folder in the CHECKOUT (page files + status.json: the checklist and what is going on, read with the token of the run; never committed, no secret).
+# T52b (#587): the site also carries the previews of open pull requests (`preview/pr-<N>/`, built by pr-preview.yml); pr-preview.yml and pr-preview-cleanup.yml start this workflow by `workflow_dispatch`.
 # The checklist workflow ("Setup checklist", a run that is not a push) re-publishes the site by `workflow_run`, so the page follows the checklist without a new commit.
 # Pages must be switched on once (Settings -> Pages -> Source: GitHub Actions); `tovarna doctor --online` warns when it is not.
 
@@ -71,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.1
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -86,7 +87,7 @@ jobs:
         run: npm run build
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -94,10 +95,21 @@ jobs:
 
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
         with:
           task: deploy-pages
           args: --which=stage --github-output
+
+      # T52b (#587): the built previews of open PRs (branch `tovarna-previews`, T52a) go into the SAME deploy as `preview/pr-<N>/`. Production is always the default branch; a preview only adds files below
+      # `preview/`. No branch = no change; `app.previews: false` = none bundled; a failure only warns (the token reads the repository, nothing else).
+      - name: Bundle the PR previews
+        if: steps.stage.outputs.deploy == 'true'
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          task: pr-preview
+          args: --which=bundle
 
       # actions/upload-pages-artifact v3.0.1
       - name: Upload the site
@@ -140,10 +152,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.1
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
 
       - name: Open your app (comment under the merged PR)
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ needs.deploy.outputs.page_url }}

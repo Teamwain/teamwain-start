@@ -42,11 +42,11 @@ jobs:
           sparse-checkout: tovarna.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.1
+      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
 
       - name: Profile gate
         id: gate
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.1
+        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
         with:
           task: profile-gate
           args: --for=expo,flutter

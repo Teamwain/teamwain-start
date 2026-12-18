@@ -20,10 +20,12 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-update.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-update.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
       default-branch: main
+      # T24d: the environment of the optional token (a repository VARIABLE, empty = none); doctor explains the steps
+      update-environment: ${{ vars.TOVARNA_UPDATE_ENVIRONMENT }}
     secrets:
       UPDATE_TOKEN: ${{ secrets.TOVARNA_UPDATE_TOKEN }}

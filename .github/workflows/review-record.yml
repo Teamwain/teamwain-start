@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       statuses: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-review-record.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-review-record.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'

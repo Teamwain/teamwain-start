@@ -8,7 +8,8 @@ name: Captain - merge of ready PRs
 # whose local time fell into the window). Hourly slots come from the server timer (source=timer), not from cron. Adjust the pairs for another time zone (project.timezone, windows.*).
 #
 # The batch gate (T2g3a): ONE `check:full` for the whole batch instead of one per PR. It is switched on by the repository variable CAPTAIN_BATCH=true (exact value; read by the plan inside the
-# reusable workflow, nothing to set here) and needs no extra secret or input: the same secrets by name, the same environments. Not here yet: the new-function request (T2g4).
+# reusable workflow, nothing to set here) and needs no extra secret or input: the same secrets by name, the same environments.
+# The new-function request (T34, Firebase deploy adapter only) is switched on the same way by the repository variable CAPTAIN_NEWFN_REQUEST=true.
 
 on:
   # TIMER-CRON-BEGIN (dropped by `tovarna init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
@@ -53,7 +54,7 @@ jobs:
       actions: write
       statuses: write
       checks: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-captain.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-captain.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'

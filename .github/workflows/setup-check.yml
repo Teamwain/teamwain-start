@@ -55,7 +55,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-setup-check.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-setup-check.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

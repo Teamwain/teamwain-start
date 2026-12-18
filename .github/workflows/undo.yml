@@ -27,11 +27,13 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-undo.yml@v0.3.1
+    uses: moodal-sro/tovarna/.github/workflows/tovarna-undo.yml@v0.3.2
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
       default-branch: main
       pr: ${{ inputs.pr }}
+      # T24d: the environment of the optional token (a repository VARIABLE, empty = none); doctor explains the steps
+      undo-environment: ${{ vars.TOVARNA_UNDO_ENVIRONMENT }}
     secrets:
       UNDO_TOKEN: ${{ secrets.TOVARNA_UNDO_TOKEN }}
