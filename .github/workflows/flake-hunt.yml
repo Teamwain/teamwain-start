@@ -1,6 +1,6 @@
 name: Night hunt for flaky checks (3x check:full on the default branch)
 
-# Caller of the tovarna reusable workflow `tovarna-flake-hunt.yml` (upstream nightly-flake-hunt.yml). Owns the triggers and `concurrency` (group `nightly-flake-hunt`, one run per night, a started run is not cancelled).
+# Caller of the teamwain reusable workflow `teamwain-lib-flake-hunt.yml` (upstream nightly-flake-hunt.yml). Owns the triggers and `concurrency` (group `nightly-flake-hunt`, one run per night, a started run is not cancelled).
 # The cron is UTC (02:17 UTC = 03:17 / 04:17 in Europe/Prague, upstream value; adjust for another time zone). Only the default branch (cron and a manual run from it).
 
 on:
@@ -20,7 +20,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-flake-hunt.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

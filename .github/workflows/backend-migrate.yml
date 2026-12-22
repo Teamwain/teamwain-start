@@ -1,7 +1,7 @@
 name: Backend · Migrate
 
 # Profile workflow (T14e, #319; design docs/rozhodnuti/2026-12-14-poradce-a-profily.md § 6): the database migration of the backend (profile `web-auth`: Supabase, `supabase db push`).
-# T14g4 (#383): two jobs. `plan` has NO secret: it checks the migrations of the default branch (destructive SQL needs the marker `-- tovarna:allow-destructive <reason>`, every table needs row level security) and
+# T14g4 (#383): two jobs. `plan` has NO secret: it checks the migrations of the default branch (destructive SQL needs the marker `-- teamwain:allow-destructive <reason>`, every table needs row level security) and
 # writes the plan to the run summary. `apply` waits in the environment `supabase-production` (required reviewers = the approval; a migration cannot be undone, risk B), then runs the pinned CLI:
 # first `db push --dry-run`, then `db push`. The two secrets (SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD) are environment secrets read ONLY by the CLI steps; the project ref is the variable SUPABASE_PROJECT_REF.
 # The job `profile` (the profile gate of T14d, the literal pattern `profileGateJob` of core/init/workflows.mjs) reads `app.profile` of the DEFAULT branch at run time.
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   profile:
     # profile gate (T14d): the jobs below run only for the profiles web-auth; out of them the run is green and the jobs are skipped
-    if: ${{ vars.TOVARNA_PROFILE == '' || contains(fromJSON('["web-auth"]'), vars.TOVARNA_PROFILE) }}
+    if: ${{ vars.TEAMWAIN_PROFILE == '' || contains(fromJSON('["web-auth"]'), vars.TEAMWAIN_PROFILE) }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
@@ -34,14 +34,14 @@ jobs:
         with:
           persist-credentials: false
           ref: 'main'
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       - name: Profile gate
         id: gate
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        uses: teamwain/teamwain/actions/run-task@v0.4.0
         with:
           task: profile-gate
           args: --for=web-auth
@@ -56,13 +56,16 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
+      workdir: ${{ steps.dir.outputs.workdir }}
     steps:
       # actions/checkout v5.0.1 - the migrations of the DEFAULT branch (whatever branch this workflow was started from), no credentials kept
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
           ref: 'main'
-          sparse-checkout: supabase
+          sparse-checkout: |
+            supabase
+            backend/supabase
 
       # the exact commit that was checked: `apply` takes the same one, so what the approver reads is what is pushed
       - name: Commit under check
@@ -70,13 +73,31 @@ jobs:
         shell: bash
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      # T41b (#809): a new project keeps its migrations in backend/supabase/migrations; an older one in supabase/migrations (still read). Both at once = red: none may be left out silently.
+      - name: Find the migrations folder
+        id: dir
+        shell: bash
+        run: |
+          shopt -s nullglob
+          new=(backend/supabase/migrations/*.sql)
+          old=(supabase/migrations/*.sql)
+          if (( ${#new[@]} && ${#old[@]} )); then
+            echo "::error::Migrations are in both backend/supabase/migrations and supabase/migrations. Keep them in one folder: backend/supabase/migrations."
+            exit 1
+          fi
+          workdir=backend
+          if (( ${#old[@]} )); then workdir=.; fi
+          dir=backend/supabase/migrations
+          if [[ "$workdir" == . ]]; then dir=supabase/migrations; fi
+          { echo "workdir=$workdir"; echo "dir=$dir"; } >> "$GITHUB_OUTPUT"
+
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       - name: Plan (destructive SQL, row level security)
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        uses: teamwain/teamwain/actions/run-task@v0.4.0
         with:
           task: backend-plan
-          args: --dir=supabase/migrations
+          args: --dir=${{ steps.dir.outputs.dir }}
 
   apply:
     # T14g4: the push itself. The environment holds the required reviewers and the two secrets; nothing runs before somebody approves.
@@ -89,15 +110,18 @@ jobs:
       contents: read
     env:
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      MIGRATIONS_WORKDIR: ${{ needs.plan.outputs.workdir }}
     steps:
       # actions/checkout v5.0.1 - the commit the plan checked, no credentials kept
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
           ref: ${{ needs.plan.outputs.sha }}
-          sparse-checkout: supabase
+          sparse-checkout: |
+            supabase
+            backend/supabase
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       # Supabase CLI 3.6.0 from the npm registry (package `supabase`, repository github.com/supabase/cli; the binary comes as the optional dependency of the platform).
       # Pinned to an exact version, installed WITHOUT lifecycle scripts and WITHOUT any secret (a later step gets the secrets, this one does not).
@@ -121,7 +145,7 @@ jobs:
         run: |
           status=0
           out="$RUNNER_TEMP/db-push-dry-run.txt"
-          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" db push --dry-run --remote="$SUPABASE_PROJECT_REF" > "$out" 2>&1 || status=$?
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" db push --dry-run --remote="$SUPABASE_PROJECT_REF" --workdir "$MIGRATIONS_WORKDIR" > "$out" 2>&1 || status=$?
           { echo '### supabase db push --dry-run'; echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat "$out"
           exit "$status"
@@ -134,7 +158,7 @@ jobs:
         run: |
           status=0
           out="$RUNNER_TEMP/db-push.txt"
-          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" db push --remote="$SUPABASE_PROJECT_REF" > "$out" 2>&1 || status=$?
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" db push --remote="$SUPABASE_PROJECT_REF" --workdir "$MIGRATIONS_WORKDIR" > "$out" 2>&1 || status=$?
           { echo '### supabase db push'; echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           cat "$out"
           exit "$status"

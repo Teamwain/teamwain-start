@@ -1,6 +1,6 @@
 name: Deploy window
 
-# Caller of the tovarna reusable workflow `tovarna-window.yml` (upstream release-window.yml). Owns what a reusable workflow must not: the triggers, `run-name` and `concurrency` (group `release-train`, the same group as
+# Caller of the teamwain reusable workflow `teamwain-lib-window.yml` (upstream release-window.yml). Owns what a reusable workflow must not: the triggers, `run-name` and `concurrency` (group `release-train`, the same group as
 # the captain - the window waits until the captain has merged, a started run is not cancelled). Once per window it dispatches the deploy workflow of the project through the deploy adapter (deploy-none = nothing).
 # SWITCHED OFF until the repository variable RELEASE_TRAIN_ENABLED=true; a dry run from hand always works and deploys nothing. Live only for `schedule`, or `workflow_dispatch` with dry_run=false.
 #
@@ -9,7 +9,7 @@ name: Deploy window
 # Adjust the hours for another time zone (project.timezone, windows.deploy). Why 14 simple crons and not `0 * * * *`: the guard understands only "M H * * *" and 10 night runs a day would only wait in the group.
 
 on:
-  # TIMER-CRON-BEGIN (dropped by `tovarna init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
+  # TIMER-CRON-BEGIN (dropped by `teamwain init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
   schedule:
     - cron: '0 6 * * *'
     - cron: '0 7 * * *'
@@ -55,14 +55,14 @@ jobs:
       actions: write
       pull-requests: read
       issues: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-window.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-window.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main
       runs-on: '"ubuntu-24.04"'
       notify-environment: 'factory-secrets'
       brake-label: 'platform-brake'
-      window-workflow: tovarna-window.yml
+      window-workflow: teamwain-window.yml
       source: ${{ github.event_name == 'workflow_dispatch' && inputs.source || 'manual' }}
       dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
     secrets:

@@ -1,9 +1,9 @@
 name: Default branch watcher (check:full after every merge)
 
-# Caller of the tovarna reusable workflow `tovarna-master-health.yml` (upstream master-health.yml). After EVERY push to the default branch it runs the full gate (not `--gate`: no PR code) and reports red at once.
+# Caller of the teamwain reusable workflow `teamwain-lib-master-health.yml` (upstream master-health.yml). After EVERY push to the default branch it runs the full gate (not `--gate`: no PR code) and reports red at once.
 # Owns the triggers and `concurrency` (group `master-health`, cancel-in-progress: the last commit is enough, its tree contains all the previous ones). Commits that carry only the deploy records are skipped by `paths-ignore`:
 # GitHub does not start a workflow when EVERY changed file of the push matches a pattern, so it costs no minute and does not cancel the run of the previous commit. A project with `adapters.deploy: none` has no records:
-# `tovarna init` removes the `paths-ignore` block. The captain does NOT wait for this watcher.
+# `teamwain init` removes the `paths-ignore` block. The captain does NOT wait for this watcher.
 
 on:
   push:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   installed:
-    # install gate (T28a, #465): a repository fresh from the template has no `tovarna.config.json` yet (the bootstrap writes it) and no package.json, so the gate would fail on `npm ci` and report a false "default branch is red".
+    # install gate (T28a, #465): a repository fresh from the template has no `teamwain.config.json` yet (the bootstrap writes it) and no package.json, so the gate would fail on `npm ci` and report a false "default branch is red".
     # Without the config this job says so (a notice) and `health` is skipped: the run is green, no issue is opened. The check reads only the file name of the pushed commit, no project code runs.
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
@@ -33,18 +33,18 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
       - name: Install gate
         id: gate
         shell: bash
         run: |
-          if [ -f tovarna.config.json ]; then
+          if [ -f teamwain.config.json ]; then
             echo "on=true" >> "$GITHUB_OUTPUT"
           else
             echo "on=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::tovarna is not installed here yet (no tovarna.config.json): the default branch watcher has nothing to check. The run stays green."
+            echo "::notice::teamwain is not installed here yet (no teamwain.config.json): the default branch watcher has nothing to check. The run stays green."
           fi
 
   health:
@@ -56,7 +56,7 @@ jobs:
       statuses: read
       pull-requests: read
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-master-health.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-master-health.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

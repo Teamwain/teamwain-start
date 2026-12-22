@@ -1,8 +1,8 @@
-name: Tovarna update
+name: Teamwain update
 
-# Caller of the tovarna reusable workflow `tovarna-update.yml` (T12c): once a week it checks whether a newer tovarna exists and tells you in plain words (ONE issue "New tovarna version" with
-# the changelog and the clicks). The automatic token may not change `.github/workflows/`, so by default you confirm the change yourself. Optional: add the secret TOVARNA_UPDATE_TOKEN (a token that may
-# change workflows) and the same run opens a ready pull request instead. Owns the triggers and `concurrency`. The cron is UTC; a manual run: Actions -> Tovarna update -> Run workflow. The same weekly run also watches the AI models of your config (T40): one issue "An AI model is ending" while a model ends within 30 days or has ended.
+# Caller of the teamwain reusable workflow `teamwain-lib-update.yml` (T12c): once a week it checks whether a newer teamwain exists and tells you in plain words (ONE issue "New teamwain version" with
+# the changelog and the clicks). The automatic token may not change `.github/workflows/`, so by default you confirm the change yourself. Optional: add the secret TEAMWAIN_UPDATE_TOKEN (a token that may
+# change workflows) and the same run opens a ready pull request instead. Owns the triggers and `concurrency`. The cron is UTC; a manual run: Actions -> Teamwain update -> Run workflow. The same weekly run also watches the AI models of your config (T40): one issue "An AI model is ending" while a model ends within 30 days or has ended.
 
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: tovarna-update
+  group: teamwain-update
   cancel-in-progress: false
 
 jobs:
@@ -20,12 +20,12 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-update.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-update.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
       default-branch: main
       # T24d: the environment of the optional token (a repository VARIABLE, empty = none); doctor explains the steps
-      update-environment: ${{ vars.TOVARNA_UPDATE_ENVIRONMENT }}
+      update-environment: ${{ vars.TEAMWAIN_UPDATE_ENVIRONMENT }}
     secrets:
-      UPDATE_TOKEN: ${{ secrets.TOVARNA_UPDATE_TOKEN }}
+      UPDATE_TOKEN: ${{ secrets.TEAMWAIN_UPDATE_TOKEN }}

@@ -1,15 +1,15 @@
 name: Repo map
 
-# T23d: after every push to the default branch the small map of the repository (`.tovarna/map.md`: where is what) is regenerated and committed ONLY when it differs, so a session reads
-# one short file instead of browsing the tree. A STANDALONE caller (no reusable workflow): the action `repomap` of tovarna writes the file, the commit is the only write. No secret.
+# T23d: after every push to the default branch the small map of the repository (`.teamwain/map.md`: where is what) is regenerated and committed ONLY when it differs, so a session reads
+# one short file instead of browsing the tree. A STANDALONE caller (no reusable workflow): the action `repomap` of teamwain writes the file, the commit is the only write. No secret.
 # The token of the run does not start other workflows, and the file is in `paths-ignore`, so there is no loop. Disable: Actions > Repo map > Disable workflow.
-# A protected default branch may refuse the push of the run token: the step then ends with a warning (the map is rebuilt by the next push or by hand: `tovarna repomap`).
+# A protected default branch may refuse the push of the run token: the step then ends with a warning (the map is rebuilt by the next push or by hand: `teamwain repomap`).
 
 on:
   push:
     branches: ['main']
     paths-ignore:
-      - '.tovarna/map.md'
+      - '.teamwain/map.md'
   workflow_dispatch:
 
 permissions: {}
@@ -29,13 +29,13 @@ jobs:
       # actions/checkout v5.0.1 - the default branch only; the credentials stay for the one push below
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
-      - uses: moodal-sro/tovarna/actions/repomap@v0.3.2
+      - uses: teamwain/teamwain/actions/repomap@v0.4.0
 
       - name: Commit the map when it differs
         run: |
-          if [ -z "$(git status --porcelain -- .tovarna/map.md)" ]; then echo "the map is current"; exit 0; fi
+          if [ -z "$(git status --porcelain -- .teamwain/map.md)" ]; then echo "the map is current"; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- .tovarna/map.md
+          git add -- .teamwain/map.md
           git commit -m 'chore: repo map (generated)'
-          git push || echo "::warning::the push of .tovarna/map.md was refused (protected branch?); run 'tovarna repomap' by hand"
+          git push || echo "::warning::the push of .teamwain/map.md was refused (protected branch?); run 'teamwain repomap' by hand"

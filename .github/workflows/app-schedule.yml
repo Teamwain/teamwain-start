@@ -1,7 +1,7 @@
 name: App · Schedule
 
 # Profile workflow (T17c, #419; design docs/rozhodnuti/2026-12-14-poradce-a-profily.md § 6): the Python script of the project runs by itself on a schedule (profile `python-data`: a tool, a bot, an automation).
-# Once a day by default (`app.schedule.cron` of tovarna.config.json, UTC, rendered into 23 6 * * *; an invalid cron is a config error) and by hand. It runs `python -m app.main --once`.
+# Once a day by default (`app.schedule.cron` of teamwain.config.json, UTC, rendered into 23 6 * * *; an invalid cron is a config error) and by hand. It runs `python -m app.main --once`.
 # The job `profile` (the profile gate of T14d, the literal pattern `profileGateJob` of core/init/workflows.mjs) reads `app.profile` of the DEFAULT branch at run time.
 # Secrets live ONLY in the GitHub environment `app-schedule` (Settings -> Environments): APP_API_KEY and APP_BOT_TOKEN are passed to the one step that runs the script, as environment variables,
 # never as an argument and never echoed. Without the environment (or without a secret) the run still works: the script says in plain words which key is missing.
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   profile:
     # profile gate (T14d): the jobs below run only for the profiles python-data; out of them the run is green and the jobs are skipped
-    if: ${{ vars.TOVARNA_PROFILE == '' || contains(fromJSON('["python-data"]'), vars.TOVARNA_PROFILE) }}
+    if: ${{ vars.TEAMWAIN_PROFILE == '' || contains(fromJSON('["python-data"]'), vars.TEAMWAIN_PROFILE) }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
@@ -39,14 +39,14 @@ jobs:
         with:
           persist-credentials: false
           ref: 'main'
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       - name: Profile gate
         id: gate
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        uses: teamwain/teamwain/actions/run-task@v0.4.0
         with:
           task: profile-gate
           args: --for=python-data
@@ -56,7 +56,8 @@ jobs:
     # requirements.txt only with `--require-hashes --no-deps`.
     needs: profile
     if: ${{ needs.profile.outputs.on == 'true' && github.event.repository.full_name == github.repository && github.event.repository.fork == false && github.ref_name == github.event.repository.default_branch }}
-    # the hosted image, not the light runner: the light runner carries no Python 3.12
+    # T69l2 (#712): the job holds the environment secrets, so it runs on the deploy runner of the user (`runners.deploy`; without one the placeholder is the hosted label = unchanged behaviour).
+    # It runs only on the default branch (never a pull request). The runner must carry Python 3.12: the step below checks it and fails in plain words.
     runs-on: "ubuntu-24.04"
     timeout-minutes: 20
     # the ONE environment of this workflow: it holds the secrets (and may restrict the branches); GitHub creates it empty on the first run, which is fine without secrets

@@ -1,8 +1,8 @@
-name: "Install tovarna"
+name: "Install teamwain"
 description: "Answer a few questions; the installation then runs by itself in GitHub Actions. An empty field keeps its default."
-title: "[tovarna:start] Install tovarna"
+title: "[teamwain:start] Install teamwain"
 labels:
-  - "tovarna:start"
+  - "teamwain:start"
 body:
   - type: markdown
     attributes:
@@ -44,7 +44,7 @@ body:
     id: design
     attributes:
       label: "Do you have a design?"
-      description: "link = Figma or a web page; screenshots = you attach them to an issue; brand = only colours, logo or font; reference = an app you like and why; none = nothing yet (the first task is then a design proposal that you approve). Paste the link, colours or app into the field right below this one."
+      description: "link = Figma or a web page; screenshots = you attach them to an issue; brand = only colours, logo or font; reference = an app you like and why; none = nothing yet (the app gets a base look right away). Paste the link, colours or app into the field right below this one."
       options:
         - "link"
         - "screenshots"
@@ -65,6 +65,6 @@ body:
     id: advisor
     attributes:
       label: "Advisor result"
-      description: "Optional. Paste the whole block the advisor gave you at the end (it starts with <!-- tovarna-profile v1 -->). Empty = the factory does not know yet what you build and starts the simplest way (a web app)."
+      description: "Optional. Paste the whole block the advisor gave you at the end (it starts with <!-- teamwain-profile v1 -->). Empty = the factory does not know yet what you build and starts the simplest way (a web app)."
     validations:
       required: false

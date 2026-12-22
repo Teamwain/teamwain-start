@@ -1,6 +1,6 @@
 name: Night shift - morning summary
 
-# Caller of the tovarna reusable workflow `tovarna-night-summary.yml` (upstream night-summary.yml). Owns the triggers and `concurrency` (group `night-summary`).
+# Caller of the teamwain reusable workflow `teamwain-lib-night-summary.yml` (upstream night-summary.yml). Owns the triggers and `concurrency` (group `night-summary`).
 # TWO CRONS: GitHub cron is UTC only and the time zone changes time: 04:45 UTC = 06:45 in summer, 05:45 UTC = 06:45 in winter for Europe/Prague (upstream values; adjust for another time zone).
 # The script lets through only the run that fell into the window `nightShift.summary` of the work-queue data in the project time zone; the second cron ends without work. A late cron (> the tolerance) skips the summary.
 
@@ -28,7 +28,7 @@ jobs:
       issues: write
       pull-requests: read
       actions: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-night-summary.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-night-summary.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

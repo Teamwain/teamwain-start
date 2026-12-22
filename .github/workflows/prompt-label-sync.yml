@@ -1,6 +1,6 @@
 name: Prompt labels after merge
 
-# Caller of the tovarna reusable workflow: PR closed (merged only) + the weekly sweep (Sunday 03:17 UTC) + a manual run (dry_run defaults to yes).
+# Caller of the teamwain reusable workflow: PR closed (merged only) + the weekly sweep (Sunday 03:17 UTC) + a manual run (dry_run defaults to yes).
 on:
   pull_request:
     types: [closed]
@@ -23,7 +23,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-prompt-label-sync.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-prompt-label-sync.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

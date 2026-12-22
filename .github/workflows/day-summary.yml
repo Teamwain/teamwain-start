@@ -1,6 +1,6 @@
 name: Train - daily summary
 
-# Caller of the tovarna reusable workflow `tovarna-day-summary.yml` (upstream day-summary.yml). Owns the triggers and `concurrency` (group `day-summary`). One message per day at 21:30 in the project time zone; nothing happened = no message.
+# Caller of the teamwain reusable workflow `teamwain-lib-day-summary.yml` (upstream day-summary.yml). Owns the triggers and `concurrency` (group `day-summary`). One message per day at 21:30 in the project time zone; nothing happened = no message.
 # TWO CRONS: 19:30 UTC = 21:30 in summer, 20:30 UTC = 21:30 in winter for Europe/Prague (upstream values; adjust for another time zone). The script lets through only the run that fell into 21:30 ... +30 min of the project time zone.
 
 on:
@@ -27,7 +27,7 @@ jobs:
       issues: read
       actions: read
       pull-requests: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-day-summary.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-day-summary.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

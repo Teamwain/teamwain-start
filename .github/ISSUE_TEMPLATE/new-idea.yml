@@ -2,7 +2,7 @@ name: "What should the app do?"
 description: "Describe in your own words what you want. No technical words needed."
 title: "Idea: "
 labels:
-  - "tovarna:idea"
+  - "teamwain:idea"
 body:
   - type: markdown
     attributes:

@@ -1,8 +1,8 @@
 name: Review record (reviewed SHA)
 
-# Caller of the tovarna reusable workflow `tovarna-review-record.yml` (upstream review-record.yml): on the label `ready-to-ship` it writes the commit status `release-train/review-sha` on the exact
+# Caller of the teamwain reusable workflow `teamwain-lib-review-record.yml` (upstream review-record.yml): on the label `ready-to-ship` it writes the commit status `release-train/review-sha` on the exact
 # head SHA of the event. 🔴 `pull_request_target` runs with the rights and the secrets of the BASE branch: this file and the reusable workflow NEVER check out, read or run PR code
-# (the checkout is the default branch, the scripts come from the pinned tovarna action). Do NOT add `actions/checkout` with `ref` of the PR head, a `run:` step or a value of the event
+# (the checkout is the default branch, the scripts come from the pinned teamwain action). Do NOT add `actions/checkout` with `ref` of the PR head, a `run:` step or a value of the event
 # into a command here - ship.test.mjs fails for it. The caller only passes values; the job has the status right only.
 on:
   pull_request_target:
@@ -16,12 +16,12 @@ jobs:
     permissions:
       contents: read
       statuses: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-review-record.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-review-record.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
       default-branch: main
-      workflows-environment: 'tovarna-workflows'
+      workflows-environment: 'teamwain-workflows'
       ready-label: 'ready-to-ship'
     secrets:
-      APPROVAL_HMAC_KEY: ${{ secrets.TOVARNA_APPROVAL_HMAC_KEY }}
+      APPROVAL_HMAC_KEY: ${{ secrets.TEAMWAIN_APPROVAL_HMAC_KEY }}

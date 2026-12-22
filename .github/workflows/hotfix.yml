@@ -1,6 +1,6 @@
 name: Hotfix deploy (by hand, any time)
 
-# Caller of the tovarna reusable workflow `tovarna-hotfix.yml` (upstream hotfix-deploy.yml). Only a hand-started run (workflow_dispatch), only the listed functions. It does not obey RELEASE_TRAIN_ENABLED (always a conscious manual step),
+# Caller of the teamwain reusable workflow `teamwain-lib-hotfix.yml` (upstream hotfix-deploy.yml). Only a hand-started run (workflow_dispatch), only the listed functions. It does not obey RELEASE_TRAIN_ENABLED (always a conscious manual step),
 # the default is a dry run. Owns the trigger, the inputs and `concurrency` (group `hotfix-deploy`: a hotfix waits neither for the window nor for the captain; the serialisation of deployments is held by the group of the deploy workflow).
 
 on:
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-hotfix.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-hotfix.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

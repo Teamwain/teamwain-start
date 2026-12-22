@@ -1,6 +1,6 @@
 name: Conflict watcher (ready PRs in conflict with the default branch)
 
-# Caller of the tovarna reusable workflow `tovarna-pr-health.yml` (upstream pr-health.yml). Four triggers, because the captain merges with github.token and such a push does NOT start workflows:
+# Caller of the teamwain reusable workflow `teamwain-lib-pr-health.yml` (upstream pr-health.yml). Four triggers, because the captain merges with github.token and such a push does NOT start workflows:
 #   workflow_run       after the run of the captain (the main path after a merge in the window)
 #   push               a merge by hand (merge-pr, a button) - those start workflows
 #   schedule           every 2 h as a rescue (a late or skipped run)
@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   installed:
-    # install gate (T28a, #465; the same literal job as in master-health.yml): a repository fresh from the template has no `tovarna.config.json` yet (the bootstrap writes it), so a run on its first commit would be red for nothing.
+    # install gate (T28a, #465; the same literal job as in master-health.yml): a repository fresh from the template has no `teamwain.config.json` yet (the bootstrap writes it), so a run on its first commit would be red for nothing.
     # Without the config the job below is skipped (a notice, the run stays green). Only the file name is checked, no project code runs.
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
@@ -45,18 +45,18 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
       - name: Install gate
         id: gate
         shell: bash
         run: |
-          if [ -f tovarna.config.json ]; then
+          if [ -f teamwain.config.json ]; then
             echo "on=true" >> "$GITHUB_OUTPUT"
           else
             echo "on=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::tovarna is not installed here yet (no tovarna.config.json): nothing to do yet. The run stays green."
+            echo "::notice::teamwain is not installed here yet (no teamwain.config.json): nothing to do yet. The run stays green."
           fi
 
   health:
@@ -67,7 +67,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-pr-health.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-health.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

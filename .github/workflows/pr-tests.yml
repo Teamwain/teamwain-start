@@ -1,6 +1,6 @@
 name: PR Tests
 
-# Caller of the tovarna reusable workflow (PR tests by areas). Triggers as upstream: pull_request (never _target), draft and ready.
+# Caller of the teamwain reusable workflow (PR tests by areas). Triggers as upstream: pull_request (never _target), draft and ready.
 on:
   pull_request:
     branches: [main]
@@ -11,11 +11,17 @@ on:
 permissions:
   contents: read
 
+# T69m (#629): a newer push cancels the older PR run (saves minutes); drafts are NOT skipped (projects need green PR tests on a draft).
+# A manual dispatch (undo, T12b2) has its own group by ref and is never cancelled.
+concurrency:
+  group: pr-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pr-tests:
     permissions:
       contents: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-pr-tests.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-tests.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

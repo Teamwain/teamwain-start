@@ -1,6 +1,6 @@
 name: Captain - merge of ready PRs
 
-# Caller of the tovarna reusable workflow `tovarna-captain.yml` (upstream release-captain.yml). Owns what a reusable workflow must not: the triggers, `run-name` and
+# Caller of the teamwain reusable workflow `teamwain-lib-captain.yml` (upstream release-captain.yml). Owns what a reusable workflow must not: the triggers, `run-name` and
 # `concurrency` (group `release-train`, the same group as the deploy window - rehearsals and live runs never overlap, a started run is not cancelled).
 # SWITCHED OFF until the repository variable RELEASE_TRAIN_ENABLED=true; a dry run from hand always works. Live only for `schedule`, or `workflow_dispatch` with dry_run=false.
 #
@@ -12,7 +12,7 @@ name: Captain - merge of ready PRs
 # The new-function request (T34, Firebase deploy adapter only) is switched on the same way by the repository variable CAPTAIN_NEWFN_REQUEST=true.
 
 on:
-  # TIMER-CRON-BEGIN (dropped by `tovarna init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
+  # TIMER-CRON-BEGIN (dropped by `teamwain init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
   schedule:
     - cron: '30 9 * * *'
     - cron: '30 10 * * *'
@@ -54,7 +54,7 @@ jobs:
       actions: write
       statuses: write
       checks: read
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-captain.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-captain.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
@@ -63,11 +63,11 @@ jobs:
       brake-label: 'platform-brake'
       runs-on: '"ubuntu-24.04"'
       gate-runs-on: '"ubuntu-24.04"'
-      workflows-environment: 'tovarna-workflows'
+      workflows-environment: 'teamwain-workflows'
       notify-environment: 'factory-secrets'
-      window-workflow: tovarna-window.yml
-      ship-workflows: tovarna-ship-workflows.yml
-      captain-workflow: tovarna-captain.yml
+      window-workflow: teamwain-window.yml
+      ship-workflows: teamwain-ship-workflows.yml
+      captain-workflow: teamwain-captain.yml
       source: ${{ github.event_name == 'workflow_dispatch' && inputs.source || 'manual' }}
       dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
       assume-ready: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.assume_ready || 'false') }}
@@ -78,6 +78,6 @@ jobs:
       NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
       NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
       EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}
-      APPROVAL_HMAC_KEY: ${{ secrets.TOVARNA_APPROVAL_HMAC_KEY }}
-      WORKFLOWS_TOKEN: ${{ secrets.TOVARNA_WORKFLOWS_TOKEN }}
+      APPROVAL_HMAC_KEY: ${{ secrets.TEAMWAIN_APPROVAL_HMAC_KEY }}
+      WORKFLOWS_TOKEN: ${{ secrets.TEAMWAIN_WORKFLOWS_TOKEN }}
       DOCS_VERIFY_TOKEN: ${{ secrets.DOCS_VERIFY_TOKEN }}

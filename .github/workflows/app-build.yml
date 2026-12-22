@@ -21,7 +21,7 @@ concurrency:
 jobs:
   profile:
     # profile gate (T14d): the jobs below run only for the profiles expo, flutter, android-kotlin, ios-swift, python-data; out of them the run is green and the jobs are skipped
-    if: ${{ vars.TOVARNA_PROFILE == '' || contains(fromJSON('["expo","flutter","android-kotlin","ios-swift","python-data"]'), vars.TOVARNA_PROFILE) }}
+    if: ${{ vars.TEAMWAIN_PROFILE == '' || contains(fromJSON('["expo","flutter","android-kotlin","ios-swift","python-data"]'), vars.TEAMWAIN_PROFILE) }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
@@ -35,14 +35,14 @@ jobs:
         with:
           persist-credentials: false
           ref: 'main'
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       - name: Profile gate
         id: gate
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        uses: teamwain/teamwain/actions/run-task@v0.4.0
         with:
           task: profile-gate
           args: --for=expo,flutter,android-kotlin,ios-swift,python-data

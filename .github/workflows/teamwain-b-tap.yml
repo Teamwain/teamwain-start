@@ -1,6 +1,6 @@
 name: Risk B tap (notification channel)
 
-# Caller of the tovarna reusable workflow `tovarna-b-tap.yml` (upstream release-b-tap.yml): writes the result of ONE tap of the owner on the captain message "Approve N changes of the control
+# Caller of the teamwain reusable workflow `teamwain-lib-b-tap.yml` (upstream release-b-tap.yml): writes the result of ONE tap of the owner on the captain message "Approve N changes of the control
 # system?". Started by the approval webhook of the project through `workflow_dispatch` from the default branch; by hand only the owner with the inputs of the button (without a valid nonce
 # nothing is written). `nonce` is declared only so the webhook may send it: it is NOT passed on (the scripts read it from the event file, never from `env:` / `with:` - SHIP-B-2).
 # Own group: nothing is merged here, so it need not wait for the captain or the window. A started run is never cancelled: a double tap = the second run finds the status closed.
@@ -43,15 +43,15 @@ jobs:
       statuses: write
       pull-requests: write
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-b-tap.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-b-tap.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
       default-branch: main
-      workflows-environment: 'tovarna-workflows'
+      workflows-environment: 'teamwain-workflows'
       notify-environment: 'factory-secrets'
     secrets:
       NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
       NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
       EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}
-      APPROVAL_HMAC_KEY: ${{ secrets.TOVARNA_APPROVAL_HMAC_KEY }}
+      APPROVAL_HMAC_KEY: ${{ secrets.TEAMWAIN_APPROVAL_HMAC_KEY }}

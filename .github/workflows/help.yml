@@ -1,8 +1,8 @@
 name: Help and failure explanation
 
-# Caller of the tovarna reusable workflow `tovarna-help.yml` (T10g2): the factory explains itself in plain words. Owns the triggers and `concurrency`.
-#   issues        a NEW issue made with the help form (label `tovarna:help`, installed to .github/ISSUE_TEMPLATE/) gets ONE comment: what the last failed run did and what to do
-#   workflow_run  after a factory workflow finished on the default branch: ONE issue "Something went wrong" (label `tovarna:failure`) is created / updated / closed when all pass again
+# Caller of the teamwain reusable workflow `teamwain-lib-help.yml` (T10g2): the factory explains itself in plain words. Owns the triggers and `concurrency`.
+#   issues        a NEW issue made with the help form (label `teamwain:help`, installed to .github/ISSUE_TEMPLATE/) gets ONE comment: what the last failed run did and what to do
+#   workflow_run  after a factory workflow finished on the default branch: ONE issue "Something went wrong" (label `teamwain:failure`) is created / updated / closed when all pass again
 # Permissions: `issues: write` + `actions: read` + `contents: read`, no secret. No PR code runs; `workflow_run` passes on nothing of the triggering run (the reusable workflow checks out the default branch only).
 # The names in `workflows:` are the DISPLAY NAMES of the templates of the same names (keep them equal); a name of a workflow you did not install is harmless.
 
@@ -16,7 +16,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: tovarna-help
+  group: teamwain-help
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
       actions: read
       contents: read
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-help.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-help.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

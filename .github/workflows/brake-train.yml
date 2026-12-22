@@ -1,6 +1,6 @@
 name: Platform brake - train
 
-# Caller of the tovarna reusable workflow `tovarna-brake-train.yml` (upstream brake-train.yml): the platform STOP (level 2) stops the release train too. Started ONLY by the brake target `train`
+# Caller of the teamwain reusable workflow `teamwain-lib-brake-train.yml` (upstream brake-train.yml): the platform STOP (level 2) stops the release train too. Started ONLY by the brake target `train`
 # of the project through `workflow_dispatch` from the default branch; `stop` opens (or keeps) ONE issue with the brake label, `resume` closes the open ones. The guard of the captain and the window
 # returns go=false while such an issue is open. If the dispatch fails, the owner opens / closes the issue by hand.
 # The label and the concurrency group are ONE value from the project data (`labels.platformBrake`, as upstream `platform-brake`); the guard of the captain reads the same label.
@@ -31,7 +31,7 @@ jobs:
     # a called workflow may not ask for more than this job grants
     permissions:
       issues: write
-    uses: moodal-sro/tovarna/.github/workflows/tovarna-brake-train.yml@v0.3.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-brake-train.yml@v0.4.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

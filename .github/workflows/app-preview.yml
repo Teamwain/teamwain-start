@@ -2,7 +2,7 @@ name: App · Preview
 
 # Profile workflow (T14e, #319; design docs/rozhodnuti/2026-12-14-poradce-a-profily.md § 6): the preview of a mobile app (profile `expo`: Expo web export / EAS Update; profile `flutter`: Flutter web build).
 # The job `preview` exports the Expo web build as the artifact `web-preview` (T14h1, #345; level 1: free, no account). The job `profile` (the profile gate of T14d, the literal pattern `profileGateJob` of core/init/workflows.mjs)
-# reads `app.profile` from tovarna.config.json of the DEFAULT branch at run time; out of the profile `preview` is skipped and the run stays green.
+# reads `app.profile` from teamwain.config.json of the DEFAULT branch at run time; out of the profile `preview` is skipped and the run stays green.
 # Runs on a pull request that changes the app (paths below) and by hand. Fork guard: the payload repository must be this repository and not a fork, and a pull request must come
 # from a branch of this repository (a fork PR never gets a preview: the later levels need a token of an environment).
 
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   profile:
     # profile gate (T14d): the jobs below run only for the profiles expo, flutter; out of them the run is green and the jobs are skipped
-    if: ${{ vars.TOVARNA_PROFILE == '' || contains(fromJSON('["expo","flutter"]'), vars.TOVARNA_PROFILE) }}
+    if: ${{ vars.TEAMWAIN_PROFILE == '' || contains(fromJSON('["expo","flutter"]'), vars.TEAMWAIN_PROFILE) }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
@@ -39,14 +39,14 @@ jobs:
         with:
           persist-credentials: false
           ref: 'main'
-          sparse-checkout: tovarna.config.json
+          sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: moodal-sro/tovarna/actions/setup@v0.3.2
+      - uses: teamwain/teamwain/actions/setup@v0.4.0
 
       - name: Profile gate
         id: gate
-        uses: moodal-sro/tovarna/actions/run-task@v0.3.2
+        uses: teamwain/teamwain/actions/run-task@v0.4.0
         with:
           task: profile-gate
           args: --for=expo,flutter
