@@ -21,7 +21,7 @@ jobs:
   pr-tests:
     permissions:
       contents: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-tests.yml@v0.4.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-tests.yml@v0.5.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

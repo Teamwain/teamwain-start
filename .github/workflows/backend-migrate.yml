@@ -37,11 +37,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Profile gate
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: profile-gate
           args: --for=web-auth
@@ -91,10 +91,10 @@ jobs:
           if [[ "$workdir" == . ]]; then dir=supabase/migrations; fi
           { echo "workdir=$workdir"; echo "dir=$dir"; } >> "$GITHUB_OUTPUT"
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Plan (destructive SQL, row level security)
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: backend-plan
           args: --dir=${{ steps.dir.outputs.dir }}
@@ -121,7 +121,7 @@ jobs:
             supabase
             backend/supabase
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       # Supabase CLI 3.6.0 from the npm registry (package `supabase`, repository github.com/supabase/cli; the binary comes as the optional dependency of the platform).
       # Pinned to an exact version, installed WITHOUT lifecycle scripts and WITHOUT any secret (a later step gets the secrets, this one does not).

@@ -55,7 +55,7 @@ jobs:
       actions: write
       pull-requests: read
       issues: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-window.yml@v0.4.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-window.yml@v0.5.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

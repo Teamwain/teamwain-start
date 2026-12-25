@@ -31,7 +31,7 @@ jobs:
       statuses: read
       checks: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dispatch-tick.yml@v0.4.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dispatch-tick.yml@v0.5.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

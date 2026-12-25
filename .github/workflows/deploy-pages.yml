@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -87,7 +87,7 @@ jobs:
         run: npm run build
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -95,7 +95,7 @@ jobs:
 
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: deploy-pages
           args: --which=stage --github-output
@@ -104,7 +104,7 @@ jobs:
       # `preview/`. No branch = no change; `app.previews: false` = none bundled; a failure only warns (the token reads the repository, nothing else).
       - name: Bundle the PR previews
         if: steps.stage.outputs.deploy == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -152,10 +152,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Open your app (comment under the merged PR)
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ needs.deploy.outputs.page_url }}

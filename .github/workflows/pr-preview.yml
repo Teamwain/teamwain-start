@@ -43,11 +43,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Preview gate (no config yet, a profile without a web, or previews switched off = green, nothing to do)
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: pr-preview
           args: --which=gate --github-output
@@ -71,7 +71,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -85,7 +85,7 @@ jobs:
 
       - name: Stage the preview (copy of the build, service worker with its own cache name)
         id: stage
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: pr-preview
           args: --which=stage --number=${{ github.event.pull_request.number }} --github-output
@@ -111,7 +111,7 @@ jobs:
     outputs:
       status: ${{ steps.publish.outputs.status }}
     steps:
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       # actions/download-artifact v7.0.0
       - name: Download the preview
@@ -122,7 +122,7 @@ jobs:
 
       - name: Write the preview into the branch teamwain-previews
         id: publish
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -148,12 +148,12 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       # a preview that did not change (same files) needs no new deploy
       - name: Start the Pages deploy (the default branch, bundles the previews)
         if: needs.publish.outputs.status == 'published'
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -161,7 +161,7 @@ jobs:
           args: --which=dispatch --ref=main
 
       - name: Comment the address under the pull request (one comment, updated on the next push)
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:

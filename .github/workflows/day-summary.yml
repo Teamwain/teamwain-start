@@ -27,7 +27,7 @@ jobs:
       issues: read
       actions: read
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-day-summary.yml@v0.4.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-day-summary.yml@v0.5.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

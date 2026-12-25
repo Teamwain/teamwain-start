@@ -1,7 +1,8 @@
 name: App · Build
 
 # Profile workflow (T14e, #319; design docs/rozhodnuti/2026-12-14-poradce-a-profily.md § 6): the build of a native / mobile app. One job per profile:
-# `eas` (expo, T14h), `flutter` (flutter, T16b), `android` (android-kotlin, T14j), `ios` (ios-swift, T14i), `python` (python-data, T17b). `flutter`, `android` and `ios` really build, `python` lints and tests; `eas` is still a green no-op on the light runner (skeleton).
+# `eas` (expo, T14h), `flutter` (flutter, T16b), `android` (android-kotlin, T14j), `ios` (ios-swift, T14i), `python` (python-data, T17b). `flutter`, `android` and `ios` really build, `python` lints and tests; `eas` builds nothing yet and says so: it ends red with a summary (T95a).
+# Every other mobile job writes into the run summary what came out: a debug APK, a simulator check, or no app at all.
 # The job `profile` (the profile gate of T14d, the literal pattern `profileGateJob` of core/init/workflows.mjs) reads `app.profile` of the DEFAULT branch at run time;
 # each build job runs only for ITS profile (`needs.profile.outputs.profile`), so the expensive job of one profile (macOS for ios) never starts for another.
 # Never on every push: only by hand or for a version tag `v*` (§ 6: the macOS runner only by hand / tag). Fork guard: the payload repository is this repository and not a fork.
@@ -38,26 +39,37 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.4.0
+      - uses: teamwain/teamwain/actions/setup@v0.5.0
 
       - name: Profile gate
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.4.0
+        uses: teamwain/teamwain/actions/run-task@v0.5.0
         with:
           task: profile-gate
           args: --for=expo,flutter,android-kotlin,ios-swift,python-data
 
   eas:
-    # T14h: EAS build (expo); store submission always with a human
+    # T95a (#906): there is no build through Expo yet, and the run must not look like a finished app. A failure, not a skipped job: a skipped job cannot write a message and the run would stay green.
+    # The red run blocks nothing: it starts only by hand or for a `v*` tag, it is no required check and `help.yml` does not watch it. T32g replaces this step with the real build.
     needs: profile
     if: ${{ needs.profile.outputs.on == 'true' && needs.profile.outputs.profile == 'expo' && github.event.repository.full_name == github.repository && github.event.repository.fork == false }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Skeleton (T14h fills the EAS build)
+      - name: Say that no app was built
         shell: bash
-        run: echo "app-build eas - skeleton of the expo profile, no build steps yet (T14h). Nothing to do, the run stays green."
+        run: |
+          {
+            echo "## No app was built"
+            echo
+            echo "The build through Expo is not switched on, so this run made no app: there is nothing to download or to send to a store. This run is red on purpose; your code is not broken and other work can go on."
+            echo
+            echo "- To try the app now: **Actions**, **App · Preview**, **Run workflow** (a free web preview)."
+            echo "- How to get a real build: https://github.com/teamwain/teamwain/blob/v0.5.0/docs/expo.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=No app was built::The build through Expo is not switched on, no app was made. Guide: https://github.com/teamwain/teamwain/blob/v0.5.0/docs/expo.md"
+          exit 1
 
   flutter:
     # T16b: flutter analyze + flutter test + the debug APK as an artifact. The Flutter SDK is pinned by tag AND commit (no setup action is pinned in this repository: the clone is verified instead).
@@ -132,6 +144,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Say what was built
+        shell: bash
+        run: |
+          {
+            echo "## A debug build for Android (for trying only)"
+            echo
+            echo "Download it below under **Artifacts**: \`apk-debug\` (kept 14 days). It is signed with a debug key: fine for your own phone, Google Play does not accept it. No iPhone app was built."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   android:
     # T14j: ./gradlew assembleDebug test on Linux, the debug APK as an artifact. The release key is NOT here: a signing build is a separate job in an environment with required reviewers (starter README).
     needs: profile
@@ -172,6 +193,15 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Say what was built
+        shell: bash
+        run: |
+          {
+            echo "## A debug build for Android (for trying only)"
+            echo
+            echo "Download it below under **Artifacts**: \`apk-debug\` (kept 14 days). It is signed with a debug key: fine for your own phone, Google Play does not accept it."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # actions/upload-artifact v6.0.0 - the unit test reports, only after a red run
       - name: Upload the test reports
@@ -222,11 +252,21 @@ jobs:
           set -euo pipefail
           project="$(find . -maxdepth 2 -name '*.xcodeproj' -not -path './.build/*' | head -n 1)"
           if [ -z "$project" ]; then
-            echo "No .xcodeproj yet - only the package tests ran. Create the Xcode project on a Mac (starter README step 2) to build the app here."
+            {
+              echo "## No app was built (only the logic was tested)"
+              echo
+              echo "There is no Xcode project in the repository yet. Create it once on a Mac (starter README step 2) to build the app here."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=No app was built::Only the package tests ran, there is no .xcodeproj yet. Create it on a Mac (starter README step 2)."
             exit 0
           fi
           scheme="$(basename "$project" .xcodeproj)"
           xcodebuild test -project "$project" -scheme "$scheme" -destination "platform=iOS Simulator,name=$IOS_SIMULATOR" -resultBundlePath build/Tests.xcresult CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          {
+            echo "## The app was tested in the iPhone simulator only"
+            echo
+            echo "This run made no app for a real iPhone and nothing for the App Store: there is nothing to download. A signed build is made by a person in Xcode or Xcode Cloud (starter README)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # actions/upload-artifact v6.0.0 - the test result bundle, only after a red run
       - name: Upload the test results
