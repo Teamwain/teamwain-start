@@ -28,7 +28,7 @@ jobs:
       issues: write
       pull-requests: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-night-summary.yml@v0.7.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-night-summary.yml@v0.7.1
     with:
       repo: ${{ github.repository }}
       default-branch: main

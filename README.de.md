@@ -20,7 +20,7 @@ Nach ein bis zwei Minuten schreibt die Fabrik einen Kommentar unter dein Issue u
 Alles Weitere auf der Checkliste hakt sich von selbst ab. Zeilen mit ⚪ sind optionale Zusatzsicherheit für Fortgeschrittene (zum Beispiel geschützte Environments) und werden nicht mitgezählt: Die Fabrik läuft auch ohne sie.
 
 **4. Sperre den Haupt-Branch.**
-Die zweite Zeile der Checkliste. Das machst du einmal, danach kommt eine Änderung nur noch über die Prüfung ins Projekt; auch die KI kann sie nicht aus Versehen überspringen. Mach es erst nach der Installation. Lade die [fertige Datei](https://github.com/teamwain/teamwain/blob/v0.7.0/templates/setup/main-lock.json) herunter (Button **Download raw file**), öffne in deinem Projekt **Settings** → **Rules** → **Rulesets**, wähle **New ruleset** → **Import a ruleset**, wähle die Datei aus und drücke unten **Create**.
+Die zweite Zeile der Checkliste. Das machst du einmal, danach kommt eine Änderung nur noch über die Prüfung ins Projekt; auch die KI kann sie nicht aus Versehen überspringen. Mach es erst nach der Installation. Lade die [fertige Datei](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/setup/main-lock.json) herunter (Button **Download raw file**), öffne in deinem Projekt **Settings** → **Rules** → **Rulesets**, wähle **New ruleset** → **Import a ruleset**, wähle die Datei aus und drücke unten **Create**.
 Bei einem privaten Projekt kann das kostenlose GitHub das nicht, dort ist der Schritt deshalb optional.
 
 ## Deine App auf deinem Computer ansehen
@@ -48,7 +48,7 @@ Lass das Befehlsfenster offen, solange du schaust; wenn du es schließt, stoppt 
 
 ## Weißt du nicht, was du bauen sollst?
 
-Öffne den Prompt des Beraters ([Deutsch](https://github.com/teamwain/teamwain/blob/v0.7.0/templates/advisor/prompt.de.md), [English](https://github.com/teamwain/teamwain/blob/v0.7.0/templates/advisor/prompt.en.md), [česky](https://github.com/teamwain/teamwain/blob/v0.7.0/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
+Öffne den Prompt des Beraters ([Deutsch](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.de.md), [English](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.en.md), [česky](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
 
 ## Dein Dashboard
 
@@ -67,6 +67,6 @@ Du hast eine Idee? **Issues** → **New issue** → **What should the app do?**.
 - Die KI, die die Arbeit erledigt, ist **Claude (Routines)**. ChatGPT / Codex und GitHub Copilot sind in dieser Vorlage noch nicht enthalten: Sie brauchen Werte, die ein Einsteiger an dieser Stelle nicht hat. Nutze dafür die klassische Installation mit dem Befehl `teamwain setup`.
 - Nur zwei KI-Rollen sind aktiv: der **Implementierer** und der **Reviewer** für Änderungen mit geringem Risiko. Die Rollen Fixer, Sync und Watch sind ausgeschaltet (`"enabled": false` in `deploy/dispatch.json`); schalte eine später ein, indem du diese eine Zeile änderst.
 - Das Deployment (Firebase und andere) ist aus. Die Fabrik baut, testet und prüft nur.
-- Die Vorlage ist an Teamwain **v0.7.0** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres Teamwain ist in dieser ersten Version ohne Terminal nicht möglich (`teamwain sync`, siehe `docs/`).
+- Die Vorlage ist an Teamwain **v0.7.1** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Der Wechsel auf ein neueres Teamwain ist in dieser ersten Version ohne Terminal nicht möglich (`teamwain sync`, siehe `docs/`).
 
 Teamwain selbst: https://github.com/teamwain/teamwain
