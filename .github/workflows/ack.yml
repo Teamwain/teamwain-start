@@ -19,12 +19,12 @@ concurrency:
 jobs:
   ack:
     needs: gate
-    # T50g: acts only with `ai.mode: chat-task` (a project of the classic mode gets no comment)
-    if: needs.gate.outputs.chat_task == 'true'
+    # T50g: acts only with `ai.mode: chat-task` (a project of the classic mode gets no comment); T83b (#1147): and with `person-start` (the comment holds what a person sends to ChatGPT)
+    if: needs.gate.outputs.chat_task == 'true' || needs.gate.outputs.person == 'true'
     permissions:
       contents: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ack.yml@v0.5.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ack.yml@v0.7.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
@@ -38,7 +38,16 @@ jobs:
       contents: read
     outputs:
       chat_task: ${{ steps.mode.outputs.chat_task }}
+      person: ${{ steps.person.outputs.person }}
     steps:
+      # T83b: a step of its own, so the step `mode` stays the same as in dispatch-tick.yml
+      - id: person
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: main
+        run: |
+          mode=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/${GITHUB_REPOSITORY}/contents/teamwain.config.json?ref=${REF}" 2>/dev/null | jq -r '.ai.mode // ""' 2>/dev/null || true)
+          if [ "$mode" = "person-start" ]; then echo "person=true" >> "$GITHUB_OUTPUT"; else echo "person=false" >> "$GITHUB_OUTPUT"; fi
       - id: mode
         env:
           GH_TOKEN: ${{ github.token }}
