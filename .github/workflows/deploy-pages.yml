@@ -7,6 +7,7 @@ name: Deploy pages
 # The task `ui-status` fills that folder in the CHECKOUT (page files + status.json: the checklist and what is going on, read with the token of the run; never committed, no secret).
 # T52b (#587): the site also carries the previews of open pull requests (`preview/pr-<N>/`, built by pr-preview.yml); pr-preview.yml and pr-preview-cleanup.yml start this workflow by `workflow_dispatch`.
 # The checklist workflow ("Setup checklist", a run that is not a push) re-publishes the site by `workflow_run`, so the page follows the checklist without a new commit.
+# T143 (#1306): a PRIVATE project without Pages (GitHub Free) publishes nothing and stays green: the stage step asks GitHub (`pages: read`), the built app is saved as ONE file and the job `open` writes the link under the merged PR.
 # Pages must be switched on once (Settings -> Pages -> Source: GitHub Actions); `teamwain doctor --online` warns when it is not.
 
 on:
@@ -64,15 +65,19 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
+      pages: read
     outputs:
       deploy: ${{ steps.stage.outputs.deploy }}
+      app: ${{ steps.stage.outputs.target }}
+      app_reason: ${{ steps.stage.outputs.reason }}
+      app_url: ${{ steps.app_file.outputs.artifact-url }}
     steps:
       # actions/checkout v5.0.1 - the default branch only, no credentials kept
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -87,7 +92,7 @@ jobs:
         run: npm run build
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -95,7 +100,9 @@ jobs:
 
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           task: deploy-pages
           args: --which=stage --github-output
@@ -104,7 +111,7 @@ jobs:
       # `preview/`. No branch = no change; `app.previews: false` = none bundled; a failure only warns (the token reads the repository, nothing else).
       - name: Bundle the PR previews
         if: steps.stage.outputs.deploy == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -117,6 +124,18 @@ jobs:
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: ${{ steps.stage.outputs.dir }}
+
+      # actions/upload-artifact v7.0.2 - ONE file, not zipped: the browser opens it from the link; only people with access to the project can (T143, #1306). Full storage = no link, never a red run.
+      - name: Save the app as one file (a private project without Pages)
+        id: app_file
+        if: steps.stage.outputs.target != '' && github.event_name != 'workflow_run'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: .teamwain-app/app.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
 
   deploy:
     needs: build
@@ -152,13 +171,41 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       - name: Open your app (comment under the merged PR)
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ needs.deploy.outputs.page_url }}
         with:
           task: deploy-pages
           args: --which=comment
+
+  # T143 (#1306): the link to the saved app, or why there is none. Also after a run by hand: that is how a merge by Teamwain starts this workflow. One comment per pull request.
+  open:
+    needs: build
+    if: ${{ github.event_name != 'workflow_run' && (needs.build.outputs.app != '' || needs.build.outputs.app_reason != '') }}
+    runs-on: "ubuntu-24.04"
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      # actions/checkout v5.0.1 - the config (language) of the default branch
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
+
+      - name: Open the app (comment under the merged PR)
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_URL: ${{ needs.build.outputs.app_url }}
+          APP_REASON: ${{ needs.build.outputs.app_reason }}
+        with:
+          task: deploy-pages
+          args: --which=open

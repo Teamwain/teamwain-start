@@ -10,6 +10,7 @@ name: PR preview
 #           `teamwain-previews` (concurrent previews: a refused push is retried). deploy-pages.yml bundles that branch into the site as `preview/pr-<N>/` (T52b, #587).
 #   announce (T52b, #587) starts the Pages deploy (`workflow_dispatch` of deploy-pages.yml on the DEFAULT branch, only when the branch changed) and writes the one comment "Preview: <url>" under the PR
 #           (updated on the next push). It has `actions: write` and `pull-requests: write` but never `contents: write`, and runs no project code. Cleanup after a closed PR: pr-preview-cleanup.yml.
+# T143 (#1306): in a PRIVATE project without Pages the gate (it asks with `pages: read`) says `state=file`: no preview branch and no deploy; `build` saves the app as ONE file and `open` writes the link into the same one comment.
 # Fork guard: the pull request must come from a branch of THIS repository (a fork never gets a write token); it is repeated on every job.
 # The starter builds with relative paths (`base: './'`) and registers `./sw.js`, so its scope is the folder of the preview; `TEAMWAIN_PREVIEW_BASE` is for projects with an absolute base.
 
@@ -32,8 +33,10 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pages: read
     outputs:
       'on': ${{ steps.gate.outputs.on }}
+      state: ${{ steps.gate.outputs.state }}
     steps:
       # actions/checkout v5.0.1 - only the config of the default branch, no credentials kept
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
@@ -43,11 +46,13 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       - name: Preview gate (no config yet, a profile without a web, or previews switched off = green, nothing to do)
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           task: pr-preview
           args: --which=gate --github-output
@@ -65,13 +70,16 @@ jobs:
       TEAMWAIN_PREVIEW_BASE: /${{ github.event.repository.name }}/preview/pr-${{ github.event.pull_request.number }}/
     outputs:
       staged: ${{ steps.stage.outputs.ok }}
+      app: ${{ steps.app.outputs.target }}
+      app_reason: ${{ steps.app.outputs.reason }}
+      app_url: ${{ steps.app_file.outputs.artifact-url }}
     steps:
       # actions/checkout v5.0.1 - the pull request, no credentials kept
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -85,7 +93,8 @@ jobs:
 
       - name: Stage the preview (copy of the build, service worker with its own cache name)
         id: stage
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        if: needs.gate.outputs.state != 'file'
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         with:
           task: pr-preview
           args: --which=stage --number=${{ github.event.pull_request.number }} --github-output
@@ -100,6 +109,26 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Make the app one file (a private project without Pages)
+        id: app
+        if: needs.gate.outputs.state == 'file'
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        with:
+          task: pr-preview
+          args: --which=app --github-output
+
+      # actions/upload-artifact v7.0.2 - ONE file, not zipped: the browser opens it from the link; only people with access to the project can (T143, #1306). Full storage = no link, never a red run.
+      - name: Save the app
+        id: app_file
+        if: steps.app.outputs.target != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: .teamwain-app/app.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+
   publish:
     needs: build
     if: ${{ needs.build.outputs.staged == 'true' && github.event.pull_request.head.repo.full_name == github.repository && github.event.repository.fork == false }}
@@ -111,7 +140,7 @@ jobs:
     outputs:
       status: ${{ steps.publish.outputs.status }}
     steps:
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       # actions/download-artifact v7.0.0
       - name: Download the preview
@@ -122,7 +151,7 @@ jobs:
 
       - name: Write the preview into the branch teamwain-previews
         id: publish
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -148,12 +177,12 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.7.2
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
 
       # a preview that did not change (same files) needs no new deploy
       - name: Start the Pages deploy (the default branch, bundles the previews)
         if: needs.publish.outputs.status == 'published'
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -161,9 +190,39 @@ jobs:
           args: --which=dispatch --ref=main
 
       - name: Comment the address under the pull request (one comment, updated on the next push)
-        uses: teamwain/teamwain/actions/run-task@v0.7.2
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           task: pr-preview
           args: --which=comment --number=${{ github.event.pull_request.number }}
+
+  open:
+    needs: build
+    if: ${{ (needs.build.outputs.app != '' || needs.build.outputs.app_reason != '') && github.event.pull_request.head.repo.full_name == github.repository && github.event.repository.fork == false }}
+    runs-on: "ubuntu-24.04"
+    timeout-minutes: 5
+    # only the comment; the checkout reads the config (language) of the DEFAULT branch
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # actions/checkout v5.0.1 - only the config of the default branch, no credentials kept
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+          ref: 'main'
+          sparse-checkout: teamwain.config.json
+          sparse-checkout-cone-mode: false
+
+      - uses: teamwain/teamwain/actions/setup@v0.8.0
+
+      - name: Open the app (one comment, updated on the next push)
+        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_URL: ${{ needs.build.outputs.app_url }}
+          APP_REASON: ${{ needs.build.outputs.app_reason }}
+        with:
+          task: pr-preview
+          args: --which=open --number=${{ github.event.pull_request.number }}
