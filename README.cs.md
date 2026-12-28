@@ -1,11 +1,13 @@
-# teamwain-start — vlastní softwarová Teamwain ve 4 krocích
+# teamwain-start — tvůj vlastní softwarový tým ve 4 krocích
 
-Tohle repozitář je **šablona**. Za pár minut z prázdného repozitáře na GitHubu udělá malou *Teamwain*:
+> **Přišel jsi sem z Teamwainu?** Projekt je založený a na téhle stránce už nic nedělej. **[Zpátky do Teamwainu](https://start.teamwain.app)** — ve stejném prohlížeči naváže tam, kde jsi skončil, a provede tě zbytkem.
+
+Tenhle repozitář je **šablona**. Za pár minut udělá z prázdného repozitáře na GitHubu malý *softwarový tým*:
 napíšeš, co chceš, AI sessions odvedou práci a do projektu se nic nedostane bez tvého souhlasu. Terminál nepotřebuješ.
 
 [English](README.md)
 
-## 4 kroky
+## 4 kroky bez start.teamwain.app
 
 **1. Klikni na „Use this template“.**
 Vpravo nahoře na téhle stránce je zelené tlačítko **Use this template**. Nabídne dvě volby: vyber **Create a new repository** (ne *Open in a codespace* — to je pro programátory). Vyber název a potvrď. Pro firemní nebo osobní data zvol soukromé repo (**Private**). Na bezplatném GitHubu u něj nefunguje náhled appky ani pulpit; s placeným ano.
@@ -20,7 +22,7 @@ Za minutu dvě Teamwain napíše komentář pod tvé issue a založí druhé iss
 Všechno ostatní v checklistu se odškrtává samo. Řádky označené ⚪ jsou volitelné zabezpečení navíc pro pokročilé (například chráněná prostředí) a nepočítají se: Teamwain běží i bez nich.
 
 **4. Zamkni hlavní větev.**
-Druhý řádek checklistu. Stačí to jednou a změny se pak do projektu dostanou jen přes kontrolu, ani AI ji omylem nepřeskočí. Udělej to až po instalaci. Stáhni si [připravený soubor](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/setup/main-lock.json) (tlačítko **Download raw file**), v projektu otevři **Settings** → **Rules** → **Rulesets**, zvol **New ruleset** → **Import a ruleset**, vyber ten soubor a dole stiskni **Create**.
+Druhý řádek checklistu. Stačí to jednou a změny se pak do projektu dostanou jen přes kontrolu, ani AI ji omylem nepřeskočí. Udělej to až po instalaci. Stáhni si [připravený soubor](https://github.com/teamwain/teamwain/blob/v0.7.2/templates/setup/main-lock.json) (tlačítko **Download raw file**), v projektu otevři **Settings** → **Rules** → **Rulesets**, zvol **New ruleset** → **Import a ruleset**, vyber ten soubor a dole stiskni **Create**.
 U soukromého projektu to na bezplatném GitHubu nejde, proto je tam tenhle krok nepovinný.
 
 ## Jak si appku prohlédnout na svém počítači
@@ -48,7 +50,7 @@ Okno s příkazy nech při prohlížení otevřené, zavřením se appka vypne. 
 
 ## Nevíš, co postavit?
 
-Otevři prompt poradce ([česky](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.cs.md), [English](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.en.md), [Deutsch](https://github.com/teamwain/teamwain/blob/v0.7.1/templates/advisor/prompt.de.md)), dej **Copy raw file** a vlož ho do nového chatu s Claude nebo ChatGPT (nástroje nejsou potřeba). Zeptá se nejvýš na 8 srozumitelných věcí (kdo appku použije, na čem, zda musí být v obchodě, kolik chceš platit), doporučí nejjednodušší vhodný druh appky a skončí blokem. Celý ten blok vlož do pole **Výsledek poradce** ve formuláři. Prázdné pole je v pořádku: Teamwain pak začne nejjednodušším druhem, webovou appkou, a později to můžeš změnit.
+Otevři prompt poradce ([česky](https://github.com/teamwain/teamwain/blob/v0.7.2/templates/advisor/prompt.cs.md), [English](https://github.com/teamwain/teamwain/blob/v0.7.2/templates/advisor/prompt.en.md), [Deutsch](https://github.com/teamwain/teamwain/blob/v0.7.2/templates/advisor/prompt.de.md)), dej **Copy raw file** a vlož ho do nového chatu s Claude nebo ChatGPT (nástroje nejsou potřeba). Zeptá se nejvýš na 8 srozumitelných věcí (kdo appku použije, na čem, zda musí být v obchodě, kolik chceš platit), doporučí nejjednodušší vhodný druh appky a skončí blokem. Celý ten blok vlož do pole **Výsledek poradce** ve formuláři. Prázdné pole je v pořádku: Teamwain pak začne nejjednodušším druhem, webovou appkou, a později to můžeš změnit.
 
 ## Tvůj pulpit
 
@@ -67,6 +69,6 @@ Máš nápad? **Issues** → **New issue** → **Co má appka umět?**. Role „
 - Práci dělá **Claude (Routines)**. ChatGPT / Codex a GitHub Copilot v téhle šabloně zatím nejsou: potřebují hodnoty, které začátečník v tuhle chvíli nemá. Použij pro ně klasickou instalaci příkazem `teamwain setup`.
 - Zapnuté jsou jen dvě role AI: **implementátor** a **recenzent** změn s nízkým rizikem. Opravář, dorovnání a hlídka jsou vypnuté (`"enabled": false` v `deploy/dispatch.json`); později zapneš změnou toho jednoho řádku.
 - Nasazování (Firebase a další) je vypnuté. Teamwain jen staví, testuje a reviduje.
-- Šablona je připnutá na Teamwain **v0.7.1**. Nová verze šablony tvůj repozitář nezmění. Přechod na novější Teamwain zatím bez terminálu nejde (`teamwain sync`, viz `docs/`).
+- Šablona je připnutá na Teamwain **v0.7.2**. Nová verze šablony tvůj repozitář nezmění. Přechod na novější Teamwain zatím bez terminálu nejde (`teamwain sync`, viz `docs/`).
 
-Samotná Teamwain: https://github.com/teamwain/teamwain
+Teamwain samotný: https://github.com/teamwain/teamwain

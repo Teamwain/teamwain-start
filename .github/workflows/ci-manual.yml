@@ -12,7 +12,7 @@ jobs:
   build:
     permissions:
       contents: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ci-manual.yml@v0.7.1
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ci-manual.yml@v0.7.2
     with:
       repo: ${{ github.repository }}
       default-branch: main
