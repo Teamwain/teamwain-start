@@ -24,10 +24,10 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ack.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ack.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
-      runs-on-hosted: '"ubuntu-24.04"'
+      runs-on-hosted: '"ubuntu-slim"'
       default-branch: main
 
   # T50g: the mode gate. A `--ci` installation cannot write workflows (the token of the job has no `workflows` permission), so the template carries this file for BOTH modes and the
@@ -41,7 +41,8 @@ jobs:
       && (contains(github.event.issue.labels.*.name, 'teamwain:idea') || contains(github.event.issue.labels.*.name, 'prompt:pripraveno') || contains(github.event.issue.labels.*.name, 'prompt:ready')))
       || (github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.type != 'Bot'
       && contains(github.event.issue.labels.*.name, 'teamwain:ceka-na-info') && !startsWith(github.event.comment.body, '<!-- teamwain-idea v1 done -->'))
-    runs-on: "ubuntu-24.04"
+    timeout-minutes: 10
+    runs-on: "ubuntu-slim"
     permissions:
       contents: read
     outputs:

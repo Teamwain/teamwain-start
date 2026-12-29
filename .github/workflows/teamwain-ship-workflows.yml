@@ -48,12 +48,12 @@ jobs:
       pull-requests: write
       issues: write
       checks: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ship-workflows.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ship-workflows.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
       default-branch: main
-      runs-on: '"ubuntu-24.04"'
+      runs-on: '"ubuntu-slim"'
       gate-runs-on: '"ubuntu-24.04"'
       workflows-environment: 'teamwain-workflows'
       notify-environment: 'factory-secrets'

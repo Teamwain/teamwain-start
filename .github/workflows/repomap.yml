@@ -21,7 +21,7 @@ concurrency:
 jobs:
   repomap:
     if: ${{ github.event.repository.full_name == github.repository && github.event.repository.fork == false }}
-    runs-on: "ubuntu-24.04"
+    runs-on: "ubuntu-slim"
     timeout-minutes: 10
     permissions:
       contents: write
@@ -29,7 +29,7 @@ jobs:
       # actions/checkout v5.0.1 - the default branch only; the credentials stay for the one push below
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
-      - uses: teamwain/teamwain/actions/repomap@v0.8.0
+      - uses: teamwain/teamwain/actions/repomap@v0.9.0
 
       - name: Commit the map when it differs
         run: |

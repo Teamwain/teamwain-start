@@ -3,6 +3,7 @@ name: Deploy pages
 # Adapter `deploy-pages` (T10d): the static site of the project goes to GitHub Pages for FREE ("Open your app"). A STANDALONE caller: no reusable workflow, only the official Pages actions and the
 # GITHUB_TOKEN of the run - there is no secret. Runs after every merge into the default branch (and by hand): `commands.build` -> the output folder (`adapterOptions.deploy-pages.dir`, default `dist`)
 # -> the artifact -> GitHub Pages. A project WITHOUT a web still publishes the dashboard (`teamwain/`) when it has one (T10j); without a web and without a dashboard the run is skipped with a message and stays green.
+# T263 (#1597): when the build makes no `index.html` but an app is already out there (the stage step looks at its address), the run fails and publishes nothing: the last working version stays.
 # The dashboard (T10E, #259) is a slot: the folder `adapterOptions.deploy-pages.uiDir` (default `.teamwain/ui`), when it exists, is copied into the site as `teamwain/`.
 # The task `ui-status` fills that folder in the CHECKOUT (page files + status.json: the checklist and what is going on, read with the token of the run; never committed, no secret).
 # T52b (#587): the site also carries the previews of open pull requests (`preview/pr-<N>/`, built by pr-preview.yml); pr-preview.yml and pr-preview-cleanup.yml start this workflow by `workflow_dispatch`.
@@ -68,6 +69,7 @@ jobs:
       pages: read
     outputs:
       deploy: ${{ steps.stage.outputs.deploy }}
+      web: ${{ steps.stage.outputs.ok }}
       app: ${{ steps.stage.outputs.target }}
       app_reason: ${{ steps.stage.outputs.reason }}
       app_url: ${{ steps.app_file.outputs.artifact-url }}
@@ -77,7 +79,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.8.0
+      - uses: teamwain/teamwain/actions/setup@v0.9.0
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -92,7 +94,7 @@ jobs:
         run: npm run build
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
-        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        uses: teamwain/teamwain/actions/run-task@v0.9.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -100,7 +102,7 @@ jobs:
 
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
-        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        uses: teamwain/teamwain/actions/run-task@v0.9.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -111,7 +113,7 @@ jobs:
       # `preview/`. No branch = no change; `app.previews: false` = none bundled; a failure only warns (the token reads the repository, nothing else).
       - name: Bundle the PR previews
         if: steps.stage.outputs.deploy == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        uses: teamwain/teamwain/actions/run-task@v0.9.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -140,7 +142,7 @@ jobs:
   deploy:
     needs: build
     if: needs.build.outputs.deploy == 'true'
-    runs-on: "ubuntu-24.04"
+    runs-on: "ubuntu-slim"
     timeout-minutes: 10
     permissions:
       pages: write
@@ -157,9 +159,10 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
 
   announce:
-    needs: deploy
-    if: ${{ github.event_name == 'push' }}
-    runs-on: "ubuntu-24.04"
+    needs: [build, deploy]
+    # the dashboard alone (a project without an app yet) = no app to open on a phone
+    if: ${{ github.event_name == 'push' && needs.build.outputs.web != 'false' }}
+    runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
       contents: read
@@ -171,10 +174,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.8.0
+      - uses: teamwain/teamwain/actions/setup@v0.9.0
 
       - name: Open your app (comment under the merged PR)
-        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        uses: teamwain/teamwain/actions/run-task@v0.9.0
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ needs.deploy.outputs.page_url }}
@@ -186,7 +189,7 @@ jobs:
   open:
     needs: build
     if: ${{ github.event_name != 'workflow_run' && (needs.build.outputs.app != '' || needs.build.outputs.app_reason != '') }}
-    runs-on: "ubuntu-24.04"
+    runs-on: "ubuntu-slim"
     timeout-minutes: 5
     permissions:
       contents: read
@@ -198,10 +201,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.8.0
+      - uses: teamwain/teamwain/actions/setup@v0.9.0
 
       - name: Open the app (comment under the merged PR)
-        uses: teamwain/teamwain/actions/run-task@v0.8.0
+        uses: teamwain/teamwain/actions/run-task@v0.9.0
         env:
           GH_TOKEN: ${{ github.token }}
           APP_URL: ${{ needs.build.outputs.app_url }}

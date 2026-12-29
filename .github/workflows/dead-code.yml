@@ -20,10 +20,10 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dead-code.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dead-code.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
-      runs-on-hosted: '"ubuntu-24.04"'
+      runs-on-hosted: '"ubuntu-slim"'
       gate-runs-on: '"ubuntu-24.04"'
       default-branch: main
       install-command: 'npm ci --ignore-scripts'

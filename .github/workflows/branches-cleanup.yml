@@ -1,12 +1,10 @@
 name: Branches cleanup
 
 # Caller of the teamwain reusable workflow `teamwain-lib-branches-cleanup.yml` (upstream branches-cleanup.yml, VETVE-AUTO-1). Owns the triggers and `concurrency` (group `branches-cleanup`).
-# The cron is `workflows.branchesCleanup.cron` of teamwain.config.json (GitHub cron is UTC; the default 02:40 UTC = 03:40 in winter, 04:40 in summer in Prague); the safeguards (`minAgeH`, `keep`) are read from the same config.
-# A scheduled run is LIVE, a manual run is a dry run (the plan in the run summary) until dry_run is false. Disable: Actions > Branches cleanup > Disable workflow.
+# Without `workflows.branchesCleanup.cron` in teamwain.config.json the nightly run (teamwain-nightly.yml) does the cleanup; an own cron (UTC) gives this file a timer and the nightly run leaves it out. The safeguards (`minAgeH`, `keep`) are read from the same config.
+# A scheduled run is LIVE, a manual run is a dry run (the plan in the run summary) until dry_run is false. Disable: Actions > Branches cleanup > Disable workflow (the nightly run then never deletes a branch either).
 
 on:
-  schedule:
-    - cron: '40 2 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,7 +23,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-branches-cleanup.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-branches-cleanup.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

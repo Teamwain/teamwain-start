@@ -31,7 +31,7 @@ jobs:
       statuses: read
       checks: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dispatch-tick.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-dispatch-tick.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'
@@ -45,7 +45,8 @@ jobs:
   # T50g: the mode gate. A `--ci` installation cannot write workflows (the token of the job has no `workflows` permission), so the template carries this file for BOTH modes and the
   # config decides at run time: `ai.mode` of teamwain.config.json on the default branch. A config that cannot be read counts as "not chat-task" (the classic behaviour).
   gate:
-    runs-on: "ubuntu-24.04"
+    timeout-minutes: 10
+    runs-on: "ubuntu-slim"
     permissions:
       contents: read
     outputs:

@@ -4,27 +4,14 @@ name: Deploy window
 # the captain - the window waits until the captain has merged, a started run is not cancelled). Once per window it dispatches the deploy workflow of the project through the deploy adapter (deploy-none = nothing).
 # SWITCHED OFF until the repository variable RELEASE_TRAIN_ENABLED=true; a dry run from hand always works and deploys nothing. Live only for `schedule`, or `workflow_dispatch` with dry_run=false.
 #
-# Crons: every full hour 06:00-19:00 UTC = for every window a pair of a summer (UTC+2) / winter (UTC+1) time for the time zone Europe/Prague (upstream values). The guard lets through only the cron whose planned local time falls
-# into a window of `windows.deploy` (it reads the data of the project, not literals) and only with a delay of GitHub up to 60 min; later it warns the notification channel. The second cron of a pair = silently nothing.
-# Adjust the hours for another time zone (project.timezone, windows.deploy). Why 14 simple crons and not `0 * * * *`: the guard understands only "M H * * *" and 10 night runs a day would only wait in the group.
+# Crons: one per window of `windows.deploy`, in the time zone of the release-train data (`timezone` below; GitHub follows its summer time). `teamwain sync` writes both: a window moved in the data has no run
+# until then (`teamwain doctor` says so). The guard lets a run through only when its planned time is a window of the data and GitHub was not more than 60 min late; later it warns the notification channel.
 
 on:
   # TIMER-CRON-BEGIN (dropped by `teamwain init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
   schedule:
-    - cron: '0 6 * * *'
-    - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
-    - cron: '0 9 * * *'
-    - cron: '0 10 * * *'
-    - cron: '0 11 * * *'
     - cron: '0 12 * * *'
-    - cron: '0 13 * * *'
-    - cron: '0 14 * * *'
-    - cron: '0 15 * * *'
-    - cron: '0 16 * * *'
-    - cron: '0 17 * * *'
-    - cron: '0 18 * * *'
-    - cron: '0 19 * * *'
+    - cron: '0 20 * * *'
   # TIMER-CRON-END
   workflow_dispatch:
     inputs:
@@ -55,14 +42,15 @@ jobs:
       actions: write
       pull-requests: read
       issues: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-window.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-window.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       default-branch: main
-      runs-on: '"ubuntu-24.04"'
+      runs-on: '"ubuntu-slim"'
       notify-environment: 'factory-secrets'
       brake-label: 'platform-brake'
       window-workflow: teamwain-window.yml
+      schedule-timezone: 'UTC'
       source: ${{ github.event_name == 'workflow_dispatch' && inputs.source || 'manual' }}
       dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
     secrets:

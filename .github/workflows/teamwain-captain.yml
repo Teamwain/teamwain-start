@@ -4,8 +4,8 @@ name: Captain - merge of ready PRs
 # `concurrency` (group `release-train`, the same group as the deploy window - rehearsals and live runs never overlap, a started run is not cancelled).
 # SWITCHED OFF until the repository variable RELEASE_TRAIN_ENABLED=true; a dry run from hand always works. Live only for `schedule`, or `workflow_dispatch` with dry_run=false.
 #
-# Crons: upstream values in UTC for the time zone Europe/Prague (window 11:30 / 19:30; Prague changes time, so two crons per window and the `guard` job lets through only the one
-# whose local time fell into the window). Hourly slots come from the server timer (source=timer), not from cron. Adjust the pairs for another time zone (project.timezone, windows.*).
+# Crons: one per window of `windows.captain`, in the time zone of the release-train data (`timezone` below; GitHub follows its summer time). `teamwain sync` writes both; run it after a change of the data.
+# Hourly slots come from the server timer (source=timer), not from cron. `schedule-timezone` tells the guard the same zone, because the event carries only the text of the cron.
 #
 # The batch gate (T2g3a): ONE `check:full` for the whole batch instead of one per PR. It is switched on by the repository variable CAPTAIN_BATCH=true (exact value; read by the plan inside the
 # reusable workflow, nothing to set here) and needs no extra secret or input: the same secrets by name, the same environments.
@@ -14,10 +14,8 @@ name: Captain - merge of ready PRs
 on:
   # TIMER-CRON-BEGIN (dropped by `teamwain init` / `sync` when servers.releaseTimer.enabled is true: the server timer is then the only trigger; core/init/workflows.mjs)
   schedule:
-    - cron: '30 9 * * *'
-    - cron: '30 10 * * *'
-    - cron: '30 17 * * *'
-    - cron: '30 18 * * *'
+    - cron: '30 11 * * *'
+    - cron: '30 19 * * *'
   # TIMER-CRON-END
   workflow_dispatch:
     inputs:
@@ -54,20 +52,21 @@ jobs:
       actions: write
       statuses: write
       checks: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-captain.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-captain.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
       runs-on-hosted: '"ubuntu-24.04"'
       default-branch: main
       brake-label: 'platform-brake'
-      runs-on: '"ubuntu-24.04"'
+      runs-on: '"ubuntu-slim"'
       gate-runs-on: '"ubuntu-24.04"'
       workflows-environment: 'teamwain-workflows'
       notify-environment: 'factory-secrets'
       window-workflow: teamwain-window.yml
       ship-workflows: teamwain-ship-workflows.yml
       captain-workflow: teamwain-captain.yml
+      schedule-timezone: 'UTC'
       source: ${{ github.event_name == 'workflow_dispatch' && inputs.source || 'manual' }}
       dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
       assume-ready: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.assume_ready || 'false') }}

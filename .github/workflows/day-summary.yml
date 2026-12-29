@@ -1,12 +1,11 @@
 name: Train - daily summary
 
 # Caller of the teamwain reusable workflow `teamwain-lib-day-summary.yml` (upstream day-summary.yml). Owns the triggers and `concurrency` (group `day-summary`). One message per day at 21:30 in the project time zone; nothing happened = no message.
-# TWO CRONS: 19:30 UTC = 21:30 in summer, 20:30 UTC = 21:30 in winter for Europe/Prague (upstream values; adjust for another time zone). The script lets through only the run that fell into 21:30 ... +30 min of the project time zone.
+# One cron in the time zone of the release-train data (`teamwain sync` writes it). The script lets through only the run that fell into 21:30 ... +30 min of the project time zone.
 
 on:
   schedule:
-    - cron: '30 19 * * *'
-    - cron: '30 20 * * *'
+    - cron: '30 21 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,16 +21,18 @@ concurrency:
 
 jobs:
   summary:
+    # T107B: the summary of the train; while the train is switched off the timer starts no runner, a run by hand does
+    if: ${{ github.event_name != 'schedule' || vars.RELEASE_TRAIN_ENABLED == 'true' }}
     permissions:
       contents: read
       issues: read
       actions: read
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-day-summary.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-day-summary.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       default-branch: main
-      runs-on: '"ubuntu-24.04"'
+      runs-on: '"ubuntu-slim"'
       notify-environment: 'factory-secrets'
       dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
     secrets:

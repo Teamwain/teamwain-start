@@ -1,0 +1,66 @@
+name: Nightly run
+
+# Caller of the teamwain reusable workflows `teamwain-lib-nightly.yml` and `teamwain-lib-flake-hunt.yml` (T107B): one job a night instead of a timer for every small task. Owns the triggers and `concurrency`.
+# What it does: summary of the night, checklist of the installation, branches cleanup, weekly label sweep (Sunday), conflict watcher, closing of the failure issue; then the hunt for flaky checks, only when something was
+# merged since the last one. To switch one of them off, disable ITS workflow (Actions > Branches cleanup > Disable workflow, and so on): the nightly run asks GitHub first and leaves it out.
+# The time is the one of the morning summary in the time zone of the queue data (`teamwain sync` writes the zone); the summary itself is sent only close to `nightShift.summary.at`.
+# A scheduled run is LIVE, a manual run is a dry run until dry_run is false.
+
+on:
+  schedule:
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true = only the plan and the logs (nothing is changed or sent), default'
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: teamwain-nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    # the union of the jobs it replaces; no code of the project runs here
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-nightly.yml@v0.9.0
+    with:
+      repo: ${{ github.repository }}
+      default-branch: main
+      runs-on: '"ubuntu-24.04"'
+      notify-environment: 'factory-secrets'
+      sweep-live: ${{ vars.SWEEP_LIVE == 'yes' && 'true' || 'false' }}
+      dry-run: ${{ format('{0}', github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false') }}
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}
+
+  # Runs the code of the project, so it is a job of its own with read rights only. `!cancelled()`: a failed small task of the night does not cancel the hunt.
+  hunt:
+    needs: nightly
+    if: ${{ !cancelled() && needs.nightly.outputs.hunt == 'true' }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.9.0
+    with:
+      repo: ${{ github.repository }}
+      runs-on-hosted: '"ubuntu-slim"'
+      default-branch: main
+      gate-runs-on: '"ubuntu-24.04"'
+      notify-environment: 'factory-secrets'
+      install-command: 'npm ci --ignore-scripts'
+      prepare-command: ''
+    secrets:
+      NOTIFY_BOT_TOKEN: ${{ secrets.NOTIFY_BOT_TOKEN }}
+      NOTIFY_CHAT_ID: ${{ secrets.NOTIFY_CHAT_ID }}
+      EVENT_HMAC: ${{ secrets.EVENT_HMAC_SECRET }}

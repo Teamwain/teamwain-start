@@ -27,10 +27,10 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-undo.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-undo.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
-      runs-on-hosted: '"ubuntu-24.04"'
+      runs-on-hosted: '"ubuntu-slim"'
       default-branch: main
       pr: ${{ inputs.pr }}
       # T24d: the environment of the optional token (a repository VARIABLE, empty = none); doctor explains the steps

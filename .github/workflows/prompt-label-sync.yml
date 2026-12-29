@@ -1,12 +1,11 @@
 name: Prompt labels after merge
 
-# Caller of the teamwain reusable workflow: PR closed (merged only) + the weekly sweep (Sunday 03:17 UTC) + a manual run (dry_run defaults to yes).
+# Caller of the teamwain reusable workflow: PR closed (merged only) + a manual run of the sweep (dry_run defaults to yes).
+# The weekly sweep is a step of the nightly run (teamwain-nightly.yml, Sunday); Disable workflow here stops it there as well.
 on:
   pull_request:
     types: [closed]
     branches: [main]
-  schedule:
-    - cron: '17 3 * * 0'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,10 +22,10 @@ jobs:
       contents: write
       issues: write
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-prompt-label-sync.yml@v0.8.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-prompt-label-sync.yml@v0.9.0
     with:
       repo: ${{ github.repository }}
       default-branch: main
-      runs-on: '"ubuntu-24.04"'
-      # schedule = dry run until the repository variable is `yes`; manual = the chosen input (default yes = dry run)
-      dry-run: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.dry_run == 'no' && 'false' || 'true') || (vars.SWEEP_LIVE == 'yes' && 'false' || 'true') }}
+      runs-on: '"ubuntu-slim"'
+      # manual = the chosen input (default yes = dry run)
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'no' && 'false' || 'true' }}
