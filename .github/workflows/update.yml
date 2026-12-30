@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-update.yml@v0.10.1
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-update.yml@v0.11.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

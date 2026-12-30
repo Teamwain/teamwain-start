@@ -53,12 +53,12 @@ permissions: {}
 
 jobs:
   office:
-    # a called workflow may not ask for more than this job grants: the union of its jobs. The job that reads a comment and the one with the keys only read the project; the one that opens a change with the number of a new database has no key
+    # a called workflow may not ask for more than this job grants: the union of its jobs. The job that reads a comment and the one with the keys only read the project; the one that writes the number of a new database down has no key
     permissions:
       contents: write
       issues: write
       pull-requests: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-office.yml@v0.10.1
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-office.yml@v0.11.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
