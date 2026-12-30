@@ -43,7 +43,7 @@ jobs:
       statuses: write
       pull-requests: write
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-b-tap.yml@v0.9.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-b-tap.yml@v0.10.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-24.04"'

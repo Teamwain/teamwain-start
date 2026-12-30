@@ -19,44 +19,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  installed:
-    # install gate (T28a, #465): a repository fresh from the template has no `teamwain.config.json` yet (the bootstrap writes it) and no package.json, so the gate would fail on `npm ci` and report a false "default branch is red".
-    # Without the config this job says so (a notice) and `health` is skipped: the run is green, no issue is opened. The check reads only the file name of the pushed commit, no project code runs.
-    runs-on: "ubuntu-slim"
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      'on': ${{ steps.gate.outputs.on }}
-    steps:
-      # actions/checkout v5.0.1 - only the config file of the pushed commit, no credentials kept
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        with:
-          persist-credentials: false
-          sparse-checkout: teamwain.config.json
-          sparse-checkout-cone-mode: false
-
-      - name: Install gate
-        id: gate
-        shell: bash
-        run: |
-          if [ -f teamwain.config.json ]; then
-            echo "on=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "on=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::teamwain is not installed here yet (no teamwain.config.json): the default branch watcher has nothing to check. The run stays green."
-          fi
-
   health:
-    needs: installed
-    if: ${{ needs.installed.outputs.on == 'true' }}
-    # a called workflow may not ask for more than this job grants: the union of its jobs (decide, gate, report)
+    # a repository without teamwain.config.json (fresh from the template): the library job stays green and does nothing (T28a #465, T281 #1642)
+    # a called workflow may not ask for more than this job grants: the union of its jobs (gate, report)
     permissions:
       contents: read
       statuses: read
       pull-requests: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-master-health.yml@v0.9.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-master-health.yml@v0.10.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

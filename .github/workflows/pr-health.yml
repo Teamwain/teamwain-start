@@ -2,7 +2,7 @@ name: Conflict watcher (ready PRs in conflict with the default branch)
 
 # Caller of the teamwain reusable workflow `teamwain-lib-pr-health.yml` (upstream pr-health.yml). Three triggers, because the captain merges with github.token and such a push does NOT start workflows:
 #   workflow_run       after the run of the captain (the main path after a merge in the window)
-#   push               a merge by hand (merge-pr, a button) - those start workflows
+#   push               a merge by hand (merge-pr, a button) - those start workflows: a step of the one small job after a push (teamwain-lib-after-push.yml, T281); Disable workflow here stops it there as well
 #   (teamwain-nightly.yml       once a day as a rescue; Disable workflow here stops it there as well)
 #   workflow_dispatch  by hand, optionally dry_run
 # 🔴 workflow_run: NOTHING of the event of the triggering run is passed on (no head_branch, display_title, head_sha, pull_requests): the author of a PR controls them. The reusable workflow checks out the default branch only and reads
@@ -12,8 +12,6 @@ on:
   workflow_run:
     workflows: ['Captain - merge of ready PRs']
     types: [completed]
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,7 +36,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-health.yml@v0.9.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-health.yml@v0.10.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

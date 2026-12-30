@@ -52,7 +52,7 @@ jobs:
       actions: write
       statuses: write
       checks: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-captain.yml@v0.9.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-captain.yml@v0.10.0
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'

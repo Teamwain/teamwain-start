@@ -2,14 +2,11 @@ name: Repo map
 
 # T23d: after every push to the default branch the small map of the repository (`.teamwain/map.md`: where is what) is regenerated and committed ONLY when it differs, so a session reads
 # one short file instead of browsing the tree. A STANDALONE caller (no reusable workflow): the action `repomap` of teamwain writes the file, the commit is the only write. No secret.
-# The token of the run does not start other workflows, and the file is in `paths-ignore`, so there is no loop. Disable: Actions > Repo map > Disable workflow.
+# The token of the run does not start other workflows, and the file is in `paths-ignore`, so there is no loop. Since T281 (#1642) it is a step of the one small job
+# after a push (teamwain-lib-after-push.yml); this file starts it by hand and is its switch: Actions > Repo map > Disable workflow.
 # A protected default branch may refuse the push of the run token: the step then ends with a warning (the map is rebuilt by the next push or by hand: `teamwain repomap`).
 
 on:
-  push:
-    branches: ['main']
-    paths-ignore:
-      - '.teamwain/map.md'
   workflow_dispatch:
 
 permissions: {}
@@ -29,7 +26,7 @@ jobs:
       # actions/checkout v5.0.1 - the default branch only; the credentials stay for the one push below
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
-      - uses: teamwain/teamwain/actions/repomap@v0.9.0
+      - uses: teamwain/teamwain/actions/repomap@v0.10.0
 
       - name: Commit the map when it differs
         run: |

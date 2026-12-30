@@ -39,11 +39,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.9.0
+      - uses: teamwain/teamwain/actions/setup@v0.10.0
 
       - name: Profile gate
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.9.0
+        uses: teamwain/teamwain/actions/run-task@v0.10.0
         with:
           task: profile-gate
           args: --for=expo,flutter,android-kotlin,ios-swift,python-data
@@ -66,9 +66,9 @@ jobs:
             echo "The build through Expo is not switched on, so this run made no app: there is nothing to download or to send to a store. This run is red on purpose; your code is not broken and other work can go on."
             echo
             echo "- To try the app now: **Actions**, **App · Preview**, **Run workflow** (a free web preview)."
-            echo "- How to get a real build: https://github.com/teamwain/teamwain/blob/v0.9.0/docs/expo.md"
+            echo "- How to get a real build: https://github.com/teamwain/teamwain/blob/v0.10.0/docs/expo.md"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error title=No app was built::The build through Expo is not switched on, no app was made. Guide: https://github.com/teamwain/teamwain/blob/v0.9.0/docs/expo.md"
+          echo "::error title=No app was built::The build through Expo is not switched on, no app was made. Guide: https://github.com/teamwain/teamwain/blob/v0.10.0/docs/expo.md"
           exit 1
 
   flutter:

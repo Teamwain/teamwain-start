@@ -1,7 +1,7 @@
 name: PR preview cleanup
 
 # T52b (#587): takes the preview of a pull request off the site. STANDALONE caller (only the GITHUB_TOKEN of the run, no secret), rendered with `adapters.deploy: pages` next to pr-preview.yml.
-#   - a pull request is CLOSED (merged or not): `pr-<N>/` is deleted from the orphan branch `teamwain-previews`;
+#   - a pull request is CLOSED without a merge into the default branch: `pr-<N>/` is deleted from the orphan branch `teamwain-previews`;
 #   - weekly (and by hand): every `pr-<N>/` whose pull request is not open is deleted (a missed event, a PR closed while a build was running). The list of open PRs is read BEFORE anything is deleted:
 #     a failed or cut-off list deletes nothing.
 # T183 (#1389): before that, the pictures of the newest pull request merged into the default branch move to `current/pictures/` (the state "before" of the next change).
@@ -24,7 +24,8 @@ concurrency:
 
 jobs:
   cleanup:
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.event.repository.fork == false }}
+    # T281 (#1642): a merge into the default branch is a push too, so the one small job after a push cleans up (teamwain-lib-after-push.yml; Disable workflow here stops it there as well)
+    if: ${{ (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !(github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'))) && github.event.repository.fork == false }}
     runs-on: "ubuntu-slim"
     timeout-minutes: 10
     permissions:
@@ -33,12 +34,12 @@ jobs:
     outputs:
       changed: ${{ steps.remove.outputs.changed || steps.sweep.outputs.changed }}
     steps:
-      - uses: teamwain/teamwain/actions/setup@v0.9.0
+      - uses: teamwain/teamwain/actions/setup@v0.10.0
 
       - name: Remove the preview of the closed pull request
         id: remove
         if: github.event_name == 'pull_request'
-        uses: teamwain/teamwain/actions/run-task@v0.9.0
+        uses: teamwain/teamwain/actions/run-task@v0.10.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -48,7 +49,7 @@ jobs:
       - name: Sweep the previews of pull requests that are not open
         id: sweep
         if: github.event_name != 'pull_request'
-        uses: teamwain/teamwain/actions/run-task@v0.9.0
+        uses: teamwain/teamwain/actions/run-task@v0.10.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -63,10 +64,10 @@ jobs:
     permissions:
       actions: write
     steps:
-      - uses: teamwain/teamwain/actions/setup@v0.9.0
+      - uses: teamwain/teamwain/actions/setup@v0.10.0
 
       - name: Start the Pages deploy (the default branch, without the removed previews)
-        uses: teamwain/teamwain/actions/run-task@v0.9.0
+        uses: teamwain/teamwain/actions/run-task@v0.10.0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
