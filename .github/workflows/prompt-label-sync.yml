@@ -19,7 +19,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-prompt-label-sync.yml@v0.10.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-prompt-label-sync.yml@v0.10.1
     with:
       repo: ${{ github.repository }}
       default-branch: main

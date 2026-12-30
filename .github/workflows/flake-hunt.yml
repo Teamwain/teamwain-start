@@ -18,7 +18,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.10.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.10.1
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

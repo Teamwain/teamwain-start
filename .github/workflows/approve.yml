@@ -21,7 +21,7 @@ jobs:
       actions: write
       checks: read
       statuses: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-approve.yml@v0.10.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-approve.yml@v0.10.1
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
