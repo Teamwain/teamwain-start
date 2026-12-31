@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-branches-cleanup.yml@v0.12.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-branches-cleanup.yml@v0.13.0
     with:
       repo: ${{ github.repository }}
       default-branch: main

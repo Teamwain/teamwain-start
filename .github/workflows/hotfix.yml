@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-hotfix.yml@v0.12.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-hotfix.yml@v0.13.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'
