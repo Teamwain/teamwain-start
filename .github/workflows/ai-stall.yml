@@ -21,7 +21,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ai-stall.yml@v0.11.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-ai-stall.yml@v0.12.0
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'
