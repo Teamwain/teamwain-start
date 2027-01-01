@@ -27,7 +27,7 @@ jobs:
       statuses: read
       pull-requests: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-master-health.yml@v0.14.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-master-health.yml@v0.14.1
     with:
       repo: ${{ github.repository }}
       default-branch: main
