@@ -34,11 +34,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.1
+      - uses: teamwain/teamwain/actions/setup@v0.14.2
 
       - name: Profile gate
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.14.1
+        uses: teamwain/teamwain/actions/run-task@v0.14.2
         with:
           task: profile-gate
           args: --for=web-auth
