@@ -10,7 +10,7 @@ Du schreibst, was du willst, KI-Sessions erledigen die Arbeit, und ohne dein OK 
 ## Die 4 Schritte ohne start.teamwain.app
 
 **1. Klicke auf „Use this template“.**
-Oben rechts auf dieser Seite findest du den grünen Button **Use this template**. Er bietet zwei Optionen: Wähle **Create a new repository** (nicht *Open in a codespace* — das ist für Programmierer). Wähle einen Namen und bestätige. Für Firmen- oder persönliche Daten wähle ein privates Repository (**Private**). Auf dem kostenlosen GitHub öffnest du seine App über einen Link unter jeder Änderung; eine feste Adresse und das Dashboard brauchen einen bezahlten Plan.
+Oben rechts auf dieser Seite findest du den grünen Button **Use this template**. Er bietet zwei Optionen: Wähle **Create a new repository** (nicht *Open in a codespace* — das ist für Programmierer). Wähle einen Namen und bestätige. Für Firmen- oder persönliche Daten wähle ein privates Repository (**Private**). Auf dem kostenlosen GitHub öffnest du seine App über einen Link unter jeder Änderung; du speicherst sie als Datei oder gibst ihr eine feste Adresse in deinem eigenen kostenlosen Cloudflare-Konto (unten). Das Dashboard und eine Adresse bei GitHub selbst brauchen einen bezahlten Plan.
 Jetzt hast du deine eigene Kopie. Noch passiert nichts.
 
 **2. Fülle das Formular aus.**
@@ -22,12 +22,14 @@ Nach ein bis zwei Minuten schreibt die Fabrik einen Kommentar unter dein Issue u
 Alles Weitere auf der Checkliste hakt sich von selbst ab. Zeilen mit ⚪ sind optionale Zusatzsicherheit für Fortgeschrittene (zum Beispiel geschützte Environments) und werden nicht mitgezählt: Die Fabrik läuft auch ohne sie.
 
 **4. Sperre den Haupt-Branch.**
-Die zweite Zeile der Checkliste. Das machst du einmal, danach kommt eine Änderung nur noch über die Prüfung ins Projekt; auch die KI kann sie nicht aus Versehen überspringen. Mach es erst nach der Installation. Lade die [fertige Datei](https://github.com/teamwain/teamwain/blob/v0.13.0/templates/setup/main-lock.json) herunter (Button **Download raw file**), öffne in deinem Projekt **Settings** → **Rules** → **Rulesets**, wähle **New ruleset** → **Import a ruleset**, wähle die Datei aus und drücke unten **Create**.
+Die zweite Zeile der Checkliste. Das machst du einmal, danach kommt eine Änderung nur noch über die Prüfung ins Projekt; auch die KI kann sie nicht aus Versehen überspringen. Mach es erst nach der Installation. Lade die [fertige Datei](https://github.com/teamwain/teamwain/blob/v0.14.0/templates/setup/main-lock.json) herunter (Button **Download raw file**), öffne in deinem Projekt **Settings** → **Rules** → **Rulesets**, wähle **New ruleset** → **Import a ruleset**, wähle die Datei aus und drücke unten **Create**.
 Bei einem privaten Projekt kann das kostenlose GitHub das nicht, dort ist der Schritt deshalb optional.
 
 ## Deine App auf deinem Computer ansehen
 
-Am schnellsten: Unter einer Änderung, die du angenommen hast oder über die du entscheidest, steht im Kommentar **App öffnen** (privates Projekt) oder ihre Adresse. Du kannst eine Web-App oder mobile App auch auf deinem Computer starten, sobald die Installation fertig ist. Du brauchst keinen bezahlten Plan und keine Adresse im Internet, und niemand sonst sieht die App.
+Am einfachsten: Öffne dein Projekt in [start.teamwain.app](https://start.teamwain.app) unter **Meine Apps**. Eine neue App ohne Anmeldung und gemeinsame Daten speicherst du dort als eine Datei, oder du gibst ihr Schritt für Schritt eine feste Adresse in deinem eigenen kostenlosen Cloudflare-Konto. Wer die Adresse kennt, kann die App öffnen, sieht aber deine Einträge nicht. Datei, Handy und das Symbol auf dem iPhone haben jeweils eigene Einträge.
+
+Nur zum Ansehen: Unter einer Änderung, die du angenommen hast oder über die du entscheidest, steht im Kommentar **App öffnen** (privates Projekt) oder ihre Adresse. Du kannst eine Web-App oder mobile App auch auf deinem Computer starten, sobald die Installation fertig ist. Du brauchst keinen bezahlten Plan und keine Adresse im Internet, und niemand sonst sieht die App.
 
 1. Installiere **Node.js**: Öffne https://nodejs.org, lade die mit **LTS** markierte Version herunter und klicke dich durch die Installation. Das machst du nur einmal.
 2. Drücke auf der Hauptseite deines Projekts auf GitHub den grünen Button **Code** → **Download ZIP**. Entpacke die heruntergeladene Datei (unter Windows: Rechtsklick → **Alle extrahieren**).
@@ -50,7 +52,7 @@ Lass das Befehlsfenster offen, solange du schaust; wenn du es schließt, stoppt 
 
 ## Weißt du nicht, was du bauen sollst?
 
-Öffne den Prompt des Beraters ([Deutsch](https://github.com/teamwain/teamwain/blob/v0.13.0/templates/advisor/prompt.de.md), [English](https://github.com/teamwain/teamwain/blob/v0.13.0/templates/advisor/prompt.en.md), [česky](https://github.com/teamwain/teamwain/blob/v0.13.0/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
+Öffne den Prompt des Beraters ([Deutsch](https://github.com/teamwain/teamwain/blob/v0.14.0/templates/advisor/prompt.de.md), [English](https://github.com/teamwain/teamwain/blob/v0.14.0/templates/advisor/prompt.en.md), [česky](https://github.com/teamwain/teamwain/blob/v0.14.0/templates/advisor/prompt.cs.md)), klicke **Copy raw file** und füge ihn in einen neuen Chat mit Claude oder ChatGPT ein (Werkzeuge sind nicht nötig). Er stellt höchstens 8 verständliche Fragen (wer die App nutzt, worauf, ob sie in einen Store muss, wie viel du zahlen willst), empfiehlt die einfachste passende Art von App und endet mit einem Block. Füge diesen ganzen Block in das Feld **Ergebnis des Beraters** des Formulars ein. Ein leeres Feld ist in Ordnung: Die Fabrik beginnt dann mit der einfachsten Art, einer Web-App, und du kannst es später ändern.
 
 ## Dein Dashboard
 
@@ -69,6 +71,6 @@ Du hast eine Idee? **Issues** → **New issue** → **What should the app do?**.
 - Die KI, die die Arbeit erledigt, ist **Claude (Routines)**. ChatGPT / Codex und GitHub Copilot sind in dieser Vorlage noch nicht enthalten: Sie brauchen Werte, die ein Einsteiger an dieser Stelle nicht hat. Nutze dafür die klassische Installation mit dem Befehl `teamwain setup`.
 - Nur zwei KI-Rollen sind aktiv: der **Implementierer** und der **Reviewer** für Änderungen mit geringem Risiko. Die Rollen Fixer, Sync und Watch sind ausgeschaltet (`"enabled": false` in `deploy/dispatch.json`); schalte eine später ein, indem du diese eine Zeile änderst.
 - Das Deployment (Firebase und andere) ist aus. Die Fabrik baut, testet und prüft nur.
-- Die Vorlage ist an Teamwain **v0.13.0** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Auf ein neueres Teamwain wechselst du im Browser, nach den Schritten für das Update ohne Terminal in den Hinweisen zur neuen Version (Releases, der Link steht unten), oder mit einem Befehl (`teamwain sync`).
+- Die Vorlage ist an Teamwain **v0.14.0** gebunden. Eine neue Version der Vorlage ändert dein Repository nicht. Auf ein neueres Teamwain wechselst du mit der Schaltfläche **Aktualisieren** in [start.teamwain.app](https://start.teamwain.app), nach den Schritten für das Update ohne Terminal in den Hinweisen zur neuen Version (Releases, der Link steht unten), oder mit einem Befehl (`teamwain sync`).
 
 Teamwain selbst: https://github.com/teamwain/teamwain
