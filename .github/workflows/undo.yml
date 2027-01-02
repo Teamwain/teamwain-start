@@ -27,7 +27,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-undo.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-undo.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

@@ -36,7 +36,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-health.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-pr-health.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       default-branch: main

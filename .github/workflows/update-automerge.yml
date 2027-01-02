@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-update-automerge.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-update-automerge.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

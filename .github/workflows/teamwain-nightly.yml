@@ -30,7 +30,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-nightly.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-nightly.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       default-branch: main
@@ -51,7 +51,7 @@ jobs:
       contents: read
       pull-requests: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-flake-hunt.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

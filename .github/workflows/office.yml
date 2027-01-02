@@ -58,7 +58,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-office.yml@v0.15.0
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-office.yml@v0.15.1
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'
