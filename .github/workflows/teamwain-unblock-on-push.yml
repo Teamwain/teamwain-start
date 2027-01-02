@@ -23,7 +23,7 @@ jobs:
       issues: write
       statuses: read
       actions: read
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-unblock-on-push.yml@v0.14.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-unblock-on-push.yml@v0.14.3
     with:
       repo: ${{ github.repository }}
       runs-on-light: '"ubuntu-slim"'

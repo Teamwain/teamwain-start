@@ -67,7 +67,7 @@ jobs:
             echo "::notice::teamwain is not installed here yet (no teamwain.config.json): nothing to do yet. The run stays green."
           fi
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
         if: steps.installed.outputs.on == 'true'
 
       # T281 (#1642): before any code of the project. Did a push lose its waiting run to a newer one, and has nobody done its small tasks since? Then this run does them. No job of its own: a job costs a minute.
@@ -76,7 +76,7 @@ jobs:
         if: steps.installed.outputs.on == 'true' && github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 2
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -98,7 +98,7 @@ jobs:
 
       - name: Dashboard (page files and status.json, no secret; a failure only skips the fresh status)
         if: steps.installed.outputs.on == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -107,7 +107,7 @@ jobs:
       - name: Stage the site (empty build = skipped, the dashboard slot is added)
         id: stage
         if: steps.installed.outputs.on == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -118,7 +118,7 @@ jobs:
       # `preview/`. No branch = no change; `app.previews: false` = none bundled; a failure only warns (the token reads the repository, nothing else).
       - name: Bundle the PR previews
         if: steps.stage.outputs.deploy == 'true'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -176,7 +176,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-after-push.yml@v0.14.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-after-push.yml@v0.14.3
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: teamwain/teamwain/.github/workflows/teamwain-lib-setup-check.yml@v0.14.2
+    uses: teamwain/teamwain/.github/workflows/teamwain-lib-setup-check.yml@v0.14.3
     with:
       repo: ${{ github.repository }}
       runs-on-hosted: '"ubuntu-slim"'

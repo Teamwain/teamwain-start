@@ -50,11 +50,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
 
       - name: Preview gate (no config yet, a profile without a web, or previews switched off = green, nothing to do)
         id: gate
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -84,7 +84,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
 
       - name: Install
         run: npm ci --ignore-scripts
@@ -101,7 +101,7 @@ jobs:
       - name: Stage the preview (copy of the build, service worker with its own cache name)
         id: stage
         if: needs.gate.outputs.state != 'file'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         with:
           task: pr-preview
           args: --which=stage --number=${{ github.event.pull_request.number }} --github-output
@@ -111,7 +111,7 @@ jobs:
         id: pictures
         continue-on-error: true
         timeout-minutes: 1
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         with:
           task: pr-preview
           args: --which=pictures --github-output
@@ -131,7 +131,7 @@ jobs:
       - name: Make the app one file (a private project without Pages)
         id: app
         if: needs.gate.outputs.state == 'file'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         with:
           task: pr-preview
           args: --which=app --github-output
@@ -162,7 +162,7 @@ jobs:
       status: ${{ steps.publish.outputs.status }}
       compare_url: ${{ steps.compare.outputs.artifact-url }}
     steps:
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
         continue-on-error: ${{ needs.build.outputs.staged != 'true' }}
 
       # actions/download-artifact v7.0.0
@@ -178,7 +178,7 @@ jobs:
         id: publish
         if: steps.download.outcome == 'success'
         continue-on-error: ${{ needs.build.outputs.staged != 'true' }}
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -217,11 +217,11 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
 
       # before the deploy: when the start of the deploy fails (a disabled workflow, an error of GitHub), the address is already written
       - name: Comment the address under the pull request (one comment, updated on the next push)
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
           COMPARE_URL: ${{ needs.publish.outputs.compare_url }}
@@ -234,7 +234,7 @@ jobs:
       # a preview that did not change (same files) needs no new deploy
       - name: Start the Pages deploy (the default branch, bundles the previews)
         if: needs.publish.outputs.status == 'published'
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -260,10 +260,10 @@ jobs:
           sparse-checkout: teamwain.config.json
           sparse-checkout-cone-mode: false
 
-      - uses: teamwain/teamwain/actions/setup@v0.14.2
+      - uses: teamwain/teamwain/actions/setup@v0.14.3
 
       - name: Open the app (one comment, updated on the next push)
-        uses: teamwain/teamwain/actions/run-task@v0.14.2
+        uses: teamwain/teamwain/actions/run-task@v0.14.3
         env:
           GH_TOKEN: ${{ github.token }}
           APP_URL: ${{ needs.build.outputs.app_url }}
